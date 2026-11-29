@@ -103,6 +103,32 @@ public class CharacterVoicesTests : IDisposable
     }
 
     [Fact]
+    public void TidiesUpSplitCharactersAndStaleSingles()
+    {
+        // Aynı ses (aynı imza), farklı perde ve bozuk okunmuş farklı adlarla iki karaktere bölünmüş; bir de günlerdir
+        // tek kesitte kalan bir karakter ve bugün açılmış tek kesitli bir karakter.
+        var old = DateTime.UtcNow.AddDays(-5).ToString("yyyyMMddHHmmssfff");
+        var today = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
+        var same = CharacterVoices.Normalized([1f, 0.1f]);
+        var saved = new List<CharacterVoices.Character>
+        {
+            new() { Id = 1, Name = "KARIM", Centroid = same, Count = 3, Format = 2,
+                    Clips = [new($"c1-{old}.wav", 0.5, 3, -20, 225), new($"c1-{today}.wav", 0.5, 3, -20, 230)] },
+            new() { Id = 2, Name = ")UGO", Centroid = same, Count = 2, Format = 2,
+                    Clips = [new($"c2-{old}.wav", 0.5, 3, -20, 165), new($"c2-{today}.wav", 0.5, 3, -20, 170)] },
+            new() { Id = 3, Centroid = CharacterVoices.Normalized([0.1f, 1f]), Count = 1, Format = 2, Clips = [new($"c3-{old}.wav", 0.5, 3, -20, 300)] },
+            new() { Id = 4, Centroid = CharacterVoices.Normalized([0.5f, -1f]), Count = 1, Format = 2, Clips = [new($"c4-{today}.wav", 0.5, 3, -20, 300)] },
+        };
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "karakterler.json"), System.Text.Json.JsonSerializer.Serialize(saved));
+
+        using var voices = Make();
+        WaitFor(() => { lock (Log) return Log.Any(l => l.StartsWith("ses-toparlandi")); }, () => string.Join("\n", Log));
+        Assert.Equal(2, voices.KnownCount);
+        lock (Log) Assert.Contains(Log, l => l.Contains("1 bölünmüş karakter birleşti, 1 tek kesitli eski karakter silindi"));
+    }
+
+    [Fact]
     public void UsesSpeakerNameAndKeepsVoicesForNextSession()
     {
         using (var voices = Make())

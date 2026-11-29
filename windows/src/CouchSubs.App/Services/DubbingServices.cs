@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System.IO;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using CouchSubs.Core.Dubbing;
 using CouchSubs.Shell;
@@ -40,7 +41,47 @@ internal sealed class PocketDubbingModel : IDubbingModel
     public ISpeechSynthesizer CreateSynthesizer()
     {
         var config = WriteConfig();
-        return new Synthesizer(new PocketTtsServer(Executable, config, store.PathOf("voices/male_1.wav")));
+        var pocket = new Synthesizer(new PocketTtsServer(Executable, config, store.PathOf("voices/male_1.wav")));
+        return StudioVoice.Installed ? new StudioFirst(new Synthesizer(StudioVoice.CreateServer()), pocket) : pocket;
+    }
+
+    /// <summary>
+    /// Stüdyo ses motoru (ekran kartı) kuruluysa cümleleri o okur; açılamazsa ya da bir cümlede hata verirse
+    /// pocket-tts okur. Stüdyo açılamadıysa bu dublaj oturumunda bir daha denenmez.
+    /// </summary>
+    private sealed class StudioFirst(ISpeechSynthesizer studio, ISpeechSynthesizer pocket) : ISpeechSynthesizer
+    {
+        private volatile bool studioBroken;
+
+        public async Task StartAsync(CancellationToken cancellationToken = default)
+        {
+            try { await studio.StartAsync(cancellationToken).ConfigureAwait(false); }
+            catch (Exception error) when (error is PocketTtsException or HttpRequestException or IOException)
+            {
+                studioBroken = true;
+                await pocket.StartAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        public async Task<SpeechAudio> SynthesizeAsync(string text, Uri voice, CancellationToken cancellationToken = default)
+        {
+            if (!studioBroken)
+            {
+                try { return await studio.SynthesizeAsync(text, voice, cancellationToken).ConfigureAwait(false); }
+                catch (PocketTtsException) when (!cancellationToken.IsCancellationRequested) { /* tek cümlenin hatası */ }
+                catch (Exception error) when (error is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+                {
+                    studioBroken = true;
+                }
+            }
+            return await pocket.SynthesizeAsync(text, voice, cancellationToken).ConfigureAwait(false);
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await studio.DisposeAsync().ConfigureAwait(false);
+            await pocket.DisposeAsync().ConfigureAwait(false);
+        }
     }
 
     private string WriteConfig()

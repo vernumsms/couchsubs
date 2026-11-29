@@ -93,6 +93,9 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
     /// </summary>
     public Func<SpokenLine, bool, VoicePrompt?>? CharacterVoice { get; set; }
 
+    /// <summary>Satırın önceden hazırlanmış sesi (bkz. <see cref="DubbingPack"/>); yoksa null, satır canlı seslendirilir.</summary>
+    public Func<SpokenLine, SpeechAudio?>? Prepared { get; set; }
+
     /// <summary>Karakterin örneğiyle yapılan seslendirme sesi tutturamadı (bkz. <see cref="VoicePrompt.Matches"/>).</summary>
     public Action<VoicePrompt>? CharacterVoiceFailed { get; set; }
 
@@ -343,8 +346,16 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
                 var clock = System.Diagnostics.Stopwatch.StartNew();
                 VoicePrompt? prompt = null;
                 var stockUrl = url;
+                // Önceden hazırlanmış ses varsa beklemeden o çalınır.
+                SpeechAudio? prepared = null;
+                if (!isPreview && Prepared is { } find)
+                {
+                    try { prepared = find(mainLine); }
+                    catch (Exception error) when (error is not OutOfMemoryException) { Log?.Invoke("dublaj-hazir-ses-hatasi", 0, error.Message); }
+                }
+                if (prepared is not null) logText = "[hazır] " + logText;
                 // Karakterin kendi sesi: adı varsa adından, yoksa son konuşmanın sesinden tanınır (yalnız ana replik).
-                if (!isPreview)
+                else if (!isPreview)
                 {
                     var (cloneUrl, character, found) = VoiceUrl(mainLine, url, identify: mainLine.Speaker is null && !mainLine.Background);
                     url = cloneUrl;
@@ -353,7 +364,10 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
                     for (var i = 0; i < extra.Count; i++)
                         extra[i] = (extra[i].Text, VoiceUrl(backgroundLines[i], extra[i].Url, identify: false).Url);
                 }
-                var main = SpeakAsCharacterAsync(engine, text, url, prompt, stockUrl);
+                if (prepared is not null)
+                    for (var i = 0; i < extra.Count; i++)
+                        extra[i] = (extra[i].Text, VoiceUrl(backgroundLines[i], extra[i].Url, identify: false).Url);
+                var main = prepared is not null ? Task.FromResult(prepared) : SpeakAsCharacterAsync(engine, text, url, prompt, stockUrl);
                 var others = extra.Select(async item =>
                 {
                     try { return (await engine.SynthesizeAsync(item.Text, item.Url)).Tightened(); }

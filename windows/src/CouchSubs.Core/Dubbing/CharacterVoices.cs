@@ -295,7 +295,7 @@ public sealed class CharacterVoices : IDisposable
 
     private async Task WorkAsync()
     {
-        try { UpgradeOldVoices(); }
+        try { UpgradeOldVoices(); TidyUp(); }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
         {
             log?.Invoke("ses-toplama-hatasi", 0, error.Message);
@@ -309,6 +309,54 @@ public sealed class CharacterVoices : IDisposable
             }
         }
         catch (OperationCanceledException) { }
+    }
+
+    /// <summary>Tek kesitte kalmış karakter bu kadar gün yeni kesit almadıysa silinir (gürültü, figüran, yanlış kesit).</summary>
+    private const int StaleSingleDays = 3;
+
+    /// <summary>
+    /// Oturum başında toparlama: bölünmüş karakterler birleşir, günlerdir tek kesitte kalan karakterler silinir.
+    /// </summary>
+    private void TidyUp()
+    {
+        int merged = 0, removed = 0;
+        lock (gate)
+        {
+            for (var again = true; again;)
+            {
+                again = false;
+                foreach (var character in characters.OrderByDescending(c => c.Count).ToList())
+                    if (characters.Contains(character) && MergeSimilarLocked(character) is not null) { merged++; again = true; }
+            }
+            var cutoff = DateTime.UtcNow.AddDays(-StaleSingleDays);
+            foreach (var character in characters.Where(c => c.Clips.Count <= 1 && !c.Ready && LastClipAt(c) < cutoff).ToList())
+            {
+                foreach (var clip in character.Clips) TryDelete(Path.Combine(ClipsDirectory, clip.File));
+                characters.Remove(character);
+                removed++;
+            }
+            if (merged + removed > 0) Save();
+        }
+        if (merged + removed > 0)
+        {
+            log?.Invoke("ses-toparlandi", 0, $"{merged} bölünmüş karakter birleşti, {removed} tek kesitli eski karakter silindi, {characters.Count} karakter kaldı");
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>Karakterin en yeni kesitinin zamanı (dosya adındaki UTC damgasından); kesit yoksa en eski tarih.</summary>
+    private static DateTime LastClipAt(Character character)
+    {
+        var last = DateTime.MinValue;
+        foreach (var clip in character.Clips)
+        {
+            var stamp = Path.GetFileNameWithoutExtension(clip.File);
+            var dash = stamp.LastIndexOf('-');
+            if (dash >= 0 && DateTime.TryParseExact(stamp[(dash + 1)..], "yyyyMMddHHmmssfff", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out var at) && at > last)
+                last = at;
+        }
+        return last;
     }
 
     /// <summary>
@@ -457,6 +505,12 @@ public sealed class CharacterVoices : IDisposable
     /// <summary>İki karakter, ses imzaları bu kadar benzer ve perdeleri yakınsa aynı kişidir (bkz. MergeSimilarLocked).</summary>
     private const double MergeSimilarity = 0.45;
     private const double MergeSemitones = 4;
+    /// <summary>
+    /// Ses imzası bu kadar benzeyen iki karakter perdesine ve adına bakılmadan aynı kişidir: aynı ses 0.85–0.9, farklı
+    /// kişiler 0.2–0.35 çıkıyor. GTA 6'da Lucia sakin ve bağırarak ayrı karakterlere bölünmüştü (perde farkı 5 yarım
+    /// ton); altyazıdan bozuk okunan ad (")UGO", "KARIM") da birleşmeyi engelliyordu.
+    /// </summary>
+    private const double SureSameSimilarity = 0.8;
 
     /// <summary>Kesitlerin ortanca perdesi (Hz); bilinmiyorsa 0.</summary>
     private static double MedianPitch(Character character)
@@ -475,10 +529,14 @@ public sealed class CharacterVoices : IDisposable
         foreach (var other in characters)
         {
             if (ReferenceEquals(other, changed)) continue;
-            if (changed.Name is not null && other.Name is not null) continue;
-            if (Cosine(changed.Centroid, other.Centroid) < MergeSimilarity) continue;
-            var (a, b) = (MedianPitch(changed), MedianPitch(other));
-            if (a <= 0 || b <= 0 || Prosody.Semitones(a, b) > MergeSemitones) continue;
+            var similarity = Cosine(changed.Centroid, other.Centroid);
+            if (similarity < SureSameSimilarity)
+            {
+                if (changed.Name is not null && other.Name is not null) continue;
+                if (similarity < MergeSimilarity) continue;
+                var (a, b) = (MedianPitch(changed), MedianPitch(other));
+                if (a <= 0 || b <= 0 || Prosody.Semitones(a, b) > MergeSemitones) continue;
+            }
             var (keep, gone) = other.Count >= changed.Count ? (other, changed) : (changed, other);
             var total = keep.Count + gone.Count;
             for (var i = 0; i < keep.Centroid.Length; i++)

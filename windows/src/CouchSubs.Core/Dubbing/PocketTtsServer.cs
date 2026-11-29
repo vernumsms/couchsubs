@@ -12,12 +12,40 @@ public sealed class PocketTtsException(string message) : Exception(message);
 /// Kyutai'nin pocket-tts programını (MIT) yerel sunucu olarak çalıştırır: model bir kez yüklenir, her cümle
 /// <c>POST /tts</c> ile seslendirilir. Sunucu yalnız bu bilgisayardan (127.0.0.1) erişilebilir (Mac: PocketTTSServer.swift).
 /// </summary>
-public sealed class PocketTtsServer(string executable, string config, string defaultVoice, int threads = 4) : IAsyncDisposable
+public sealed class PocketTtsServer : IAsyncDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(60) };
+    private readonly Func<int, ProcessStartInfo> _start;
+    private readonly string _name;
+    private readonly TimeSpan _startTimeout;
     private Process? _process;
     private int _port;
+
+    public PocketTtsServer(string executable, string config, string defaultVoice, int threads = 4)
+        : this("pocket-tts", TimeSpan.FromSeconds(90), port =>
+        {
+            var start = new ProcessStartInfo(executable);
+            foreach (var argument in new[] { "serve", "--config", config, "--host", "127.0.0.1", "--port", port.ToString(),
+                                             "--default-voice", defaultVoice })
+                start.ArgumentList.Add(argument);
+            // İşlemcinin geri kalanı (oyun akışı, çeviri) yavaşlamasın.
+            start.Environment["RAYON_NUM_THREADS"] = threads.ToString();
+            return start;
+        })
+    {
+    }
+
+    /// <summary>
+    /// Aynı arayüzü (GET /health, POST /tts text+voice_url → wav) sunan başka bir sunucu, ör. stüdyo ses motoru.
+    /// <paramref name="start"/> verilen portu dinleyecek süreci tanımlar.
+    /// </summary>
+    public PocketTtsServer(string name, TimeSpan startTimeout, Func<int, ProcessStartInfo> start)
+    {
+        _name = name;
+        _startTimeout = startTimeout;
+        _start = start;
+    }
 
     /// <summary>Sunucu çalışmıyorsa başlatır ve modelin yüklenmesini bekler (ilk açılış birkaç saniye sürer).</summary>
     public async Task StartAsync(CancellationToken cancellationToken = default)
@@ -37,26 +65,19 @@ public sealed class PocketTtsServer(string executable, string config, string def
     private async Task LaunchAsync(CancellationToken cancellationToken)
     {
         var port = FreePort();
-        var start = new ProcessStartInfo(executable)
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = false,
-            RedirectStandardError = true,
-        };
-        foreach (var argument in new[] { "serve", "--config", config, "--host", "127.0.0.1", "--port", port.ToString(),
-                                         "--default-voice", defaultVoice })
-            start.ArgumentList.Add(argument);
-        // İşlemcinin geri kalanı (oyun akışı, çeviri) yavaşlamasın.
-        start.Environment["RAYON_NUM_THREADS"] = threads.ToString();
+        var start = _start(port);
+        start.UseShellExecute = false;
+        start.CreateNoWindow = true;
+        start.RedirectStandardOutput = false;
+        start.RedirectStandardError = true;
         Process process;
         try
         {
-            process = Process.Start(start) ?? throw new PocketTtsException("pocket-tts başlamadı");
+            process = Process.Start(start) ?? throw new PocketTtsException($"{_name} başlamadı");
         }
         catch (System.ComponentModel.Win32Exception error)
         {
-            throw new PocketTtsException($"pocket-tts başlamadı: {error.Message}");
+            throw new PocketTtsException($"{_name} başlamadı: {error.Message}");
         }
         // Seslendirme, altyazı okuma ve çeviriyle yarışıp onları geciktirmesin: işlemciyi en son o alır.
         try { process.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception) { }
@@ -76,13 +97,13 @@ public sealed class PocketTtsServer(string executable, string config, string def
         _port = port;
         ChildProcessGuard.Attach(process);
 
-        var deadline = DateTime.UtcNow.AddSeconds(90);
+        var deadline = DateTime.UtcNow + _startTimeout;
         while (DateTime.UtcNow < deadline)
         {
             if (process.HasExited)
             {
                 process.WaitForExit(); // stderr'in kalanı da okunsun
-                throw new PocketTtsException(ExitMessage(process.ExitCode, errors));
+                throw new PocketTtsException(ExitMessage(process.ExitCode, errors, _name));
             }
             try
             {
@@ -93,16 +114,16 @@ public sealed class PocketTtsServer(string executable, string config, string def
             await Task.Delay(300, cancellationToken).ConfigureAwait(false);
         }
         Stop();
-        throw new PocketTtsException("pocket-tts 90 saniyede açılmadı");
+        throw new PocketTtsException($"{_name} {_startTimeout.TotalSeconds:0} saniyede açılmadı");
     }
 
-    /// <summary>Kapanma iletisi: çıkış kodu ve pocket-tts'in yazdığı son anlamlı hata satırı.</summary>
-    public static string ExitMessage(int exitCode, IEnumerable<string> errorLines)
+    /// <summary>Kapanma iletisi: çıkış kodu ve sunucunun yazdığı son anlamlı hata satırı.</summary>
+    public static string ExitMessage(int exitCode, IEnumerable<string> errorLines, string name = "pocket-tts")
     {
         string? last;
         lock (errorLines) last = errorLines.LastOrDefault(line => line.Length > 0);
         if (last is { Length: > 300 }) last = last[..300] + "…";
-        return last is null ? $"pocket-tts kapandı (çıkış kodu {exitCode})" : $"pocket-tts kapandı (çıkış kodu {exitCode}): {last}";
+        return last is null ? $"{name} kapandı (çıkış kodu {exitCode})" : $"{name} kapandı (çıkış kodu {exitCode}): {last}";
     }
 
     /// <summary><paramref name="voice"/>: sesin adresi (http://…, sunucu sesi bir kez hazırlayıp saklar).</summary>

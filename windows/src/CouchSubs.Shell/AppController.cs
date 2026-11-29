@@ -1396,6 +1396,26 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     private string? CharacterVoicesFolder => services.CharacterVoicesRoot is { } root
         ? Path.Combine(root, CharacterVoices.FolderName(settings.GameName)) : null;
 
+    private DubbingPack? dubbingPack;
+
+    /// <summary>Oynanan oyunun hazır dublajı (sesler\&lt;oyun&gt;\hazir); oyun değişince yenisi açılır.</summary>
+    private DubbingPack? Pack
+    {
+        get
+        {
+            if (CharacterVoicesFolder is not { } folder) return null;
+            var path = Path.Combine(folder, "hazir");
+            if (dubbingPack is null || !string.Equals(dubbingPackPath, path, StringComparison.OrdinalIgnoreCase))
+            {
+                dubbingPack = new DubbingPack(path);
+                dubbingPackPath = path;
+            }
+            return dubbingPack;
+        }
+    }
+
+    private string? dubbingPackPath;
+
     /// <summary>Bu oyunda kendi sesi hazır karakter sayısı.</summary>
     public int CharacterVoicesReady
     {
@@ -1517,6 +1537,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
             CharacterVoice = (line, identify) =>
                 settings.Dubbing is { CharacterVoices: true, Engine: DubbingEngine.Natural } ? characterVoices?.VoiceFor(line, identify) : null,
             CharacterVoiceFailed = prompt => characterVoices?.PromptFailed(prompt),
+            Prepared = line => Pack?.Find(line.Turkish),
         };
         made.CastChanged += cast => Settings = settings with { Dubbing = settings.Dubbing with { Cast = cast } };
         made.Failed += message => DubbingError = message;
