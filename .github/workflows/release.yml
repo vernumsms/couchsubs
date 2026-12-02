@@ -75,11 +75,19 @@ jobs:
           cp artifacts/couchsubs-android/*.apk out/
           cp artifacts/couchsubs-windows-installer/* out/
           (cd out && sha256sum * > SHA256SUMS.txt)
+          jq -r '.sha256 + "  " + .asset' scripts/recorded-dubbing.json >> out/SHA256SUMS.txt
           ls -l out
 
       - name: Sürümü yayınla
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/* --title "CouchSubs ${GITHUB_REF_NAME#v}" \
-            --notes-file docs/surum-notlari.md --latest
+          # Büyük veri paketi bu etiketin taslak sürümüne önceden yüklenebilir.
+          # Testler ve bütün çıktılar hazır olana kadar sürümü görünür yapma.
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --draft --title "CouchSubs ${GITHUB_REF_NAME#v}" \
+              --notes-file docs/surum-notlari.md
+          fi
+          gh release upload "$GITHUB_REF_NAME" out/* --clobber
+          gh release edit "$GITHUB_REF_NAME" --title "CouchSubs ${GITHUB_REF_NAME#v}" \
+            --notes-file docs/surum-notlari.md --draft=false --latest

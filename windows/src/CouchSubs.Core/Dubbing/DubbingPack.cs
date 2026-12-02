@@ -35,6 +35,15 @@ public sealed class DubbingPack
         }
     }
 
+    /// <summary>Hazır sesin kimin ağzından kaydedildiği (index.json "who"); yoksa null.</summary>
+    public string? WhoOf(string turkish)
+    {
+        var key = Key(turkish);
+        if (key.Length == 0) return null;
+        Refresh();
+        lock (gate) return entries.TryGetValue(key, out var entry) ? entry.Who : null;
+    }
+
     /// <summary>Satırın hazır sesi; yoksa ya da dosya okunamazsa null.</summary>
     public SpeechAudio? Find(string turkish)
     {

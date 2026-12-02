@@ -2,6 +2,16 @@
 
 **İndir:** [Windows (kurulum)](https://github.com/vernumsms/couchsubs/releases/latest/download/CouchSubs-windows-Setup.exe)
 
+**claude.31 — hazır dublaj ve gözden geçirilmiş altyazılar**
+
+- Hazır GTA6 Türkçe altyazıları ve son incelemedeki düzeltmeler uygulamayla birlikte gelir. Bilinen satırlar yerel paketten okunur; bulunamayanlar seçili çevirmene bırakılır.
+- Hazır dublaj kayıtları artık Windows kurulumuna, taşınabilir sürüme ve uygulama içi güncellemeye dahildir. Başka bilgisayarlarda ayrıca ses klasörü kopyalamak gerekmez. Oyun adı GTA6, kaynak dil İngilizce ve hedef dil Türkçe seçilmelidir.
+- Sesler İngilizce replik, konuşmacı ve gerektiğinde önceki sahne replikleriyle eşleştirilir. Emin olunamayan kayıtlar bekletilir; bölünmüş bazı kayıtlar bütün replik olarak çalınır. Son incelemede kurtarılan kayıtlar ve onaylanmış yazım çeşitleri dahildir.
+- Dublaj kayıtları nedeniyle Windows indirmesi önceki sürümlerden büyüktür. Uygulamayı açıp güncelleme seçeneğini kullanabilirsiniz. Mevcut ayarlar ve anahtarlar korunur.
+- Bu yayın bütün diyalogların seslendirildiği anlamına gelmez; eksik veya belirsiz kayıtlar hâlâ vardır. Xbox üzerinden oyun penceresini yakalama akışı kullanılmaya devam eder.
+
+Teknik kaynak arşivi `gta6-capiche-20261202.zip` normal kurulum için ayrıca indirilmez; aynı sesler Windows paketlerine gömülüdür. Paketteki indeks bütün alternatifleri korur, yalnız etkin ses dosyaları dağıtılır.
+
 **Bu sürümde yeni (claude.15): yanlış çeviri düzeltmesi**
 
 - **Farklı cümleye hafızadaki yanlış çeviri gelmez.** claude.13'teki "bozuk okunan satır" kuralı fazla gevşekti: "Is that all of them?" gibi yeni bir satıra, benzer harfli eski bir satırın çevirisi ("O zaman sana ne diyelim?") gösteriliyordu. Kural sıkılaştırıldı.

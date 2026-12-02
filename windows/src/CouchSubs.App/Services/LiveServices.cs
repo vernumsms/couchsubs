@@ -17,6 +17,40 @@ namespace CouchSubs.App.Services;
 /// <summary>Uygulama denetleyicisinin gerçek dünya bağlantıları (PS5, PSN, TV, OCR, çeviri).</summary>
 public sealed class LiveServices : IAppServices
 {
+    private static readonly Task<(ReadySubtitlePack? Pack, string Status)> GamePacks = Task.Run(() =>
+    {
+        try
+        {
+            var folder = Path.Combine(AppContext.BaseDirectory, "game-packs");
+            var pack = ReadySubtitlePack.Load([
+                (Path.Combine(folder, "gta-6.json.gz"), "25e67628710f32a2406e3377acb63e512e662ce92883dc814f929193be5fe1b3"),
+                (Path.Combine(folder, "pool-gta-6.json.gz"), "e29ea73678c593e0702208425ef1971011899a3c516ff5bb781e33eb2f93598b"),
+                // Tüm okunabilir kaynakların sıralanmasından sonra metin düzeyinde incelenen 276 değişiklik.
+                (Path.Combine(folder, "gta-6-compared.json.gz"), "06ca9069e8bc0f1de5376d6ca7dbab3b8b39abf6f076a12fe48891aac4919d54"),
+                // Dublaj incelemesinde tam kaynak iziyle kurtarılan repliklerin gözden geçirilmiş Türkçeleri.
+                (Path.Combine(folder, "gta-6-dubbing-recovered.json.gz"), "e82a7f111eef622f64f0443fb90014255ec8dba18a84ba99c702c6f8a88dc80b"),
+                // Yalnız İngilizce kaynağıyla tek tek incelenmiş düzeltmeler en son uygulanır.
+                (Path.Combine(folder, "gta-6-reviewed.json.gz"), "aa461757801bea18865555cc8f60f8b21d356bdb44b649f8dda4e23e26e11493"),
+                // Console Translator ve Game Caption karşılaştırmasından seçilmiş ek kalite düzeltmeleri.
+                (Path.Combine(folder, "gta-6-quality-reviewed.json.gz"), "f2b51e60eadf95ddf01d30ef1a22075a818d80bdff170b2a15513c63da050fb8"),
+                // Son oyun oturumunda kaynakla doğrulanan sekiz tam satır ve yalnız incelenmiş OCR okumaları.
+                (Path.Combine(folder, "gta-6-session-reviewed.json.gz"), "0ac3f2a06bca3d75b27b2eac1de5a929247d1f2313fad44cae6d9acdd9aa3dc6"),
+                // Tam taramada kaynakla incelenen anlam, eksik bilgi ve kayıpsız biçim düzeltmeleri.
+                (Path.Combine(folder, "gta-6-full-audit-reviewed.json.gz"), "26daddcc42572a1a085d18550f216b82033766f3583fdeb011084e0402b7ff1f")]);
+            return ((ReadySubtitlePack?)pack, $"GTA6 listesi ve gözden geçirilmiş çeviriler hazır · {pack.Count:N0} çeviri kaydı. {pack.ExcludedCount:N0} sorunlu kayıt mevcut çevirmene bırakıldı.");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException)
+        {
+            return ((ReadySubtitlePack?)null, "Hazır GTA6 listesi açılamadı. Mevcut çevirmen kullanılacak. " + error.Message);
+        }
+    });
+
+    public Task PrepareGamePacksAsync() => GamePacks;
+    private static readonly SubtitleUpdates NewSubtitles = new(Path.Combine(AppPaths.Data, "subtitle-updates", "gta6"));
+    public string GamePackStatus => GamePacks.IsCompletedSuccessfully ? GamePacks.Result.Status : "GTA6 çevirileri hazırlanıyor…";
+    public ITextTranslator WithGamePacks(ITextTranslator fallback) => GamePacks.IsCompletedSuccessfully && GamePacks.Result.Pack is { } pack
+        ? new PackFirstTranslator(text => pack.Find(text) ?? NewSubtitles.Find(text), fallback, () => NewSubtitles.Revision) : fallback;
+
     public ITranslationModel Translation { get; } = new MarianModel();
 
     public ITextTranslator? MakeOnlineTranslator(string key, ITextTranslator? fallback) => new DeepLTranslator(key, fallback);
@@ -51,6 +85,9 @@ public sealed class LiveServices : IAppServices
     public IDubbingModel? Dubbing { get; } = PocketDubbingModel.EngineBundled ? new PocketDubbingModel() : null;
     public ISpeakerModel? Speaker { get; } = new SpeakerEmbeddingModel(Path.Combine(AppPaths.Models, "speaker"));
     public string? CharacterVoicesRoot { get; } = Path.Combine(AppPaths.Data, "sesler");
+    public string? RecordedDubbingRoot { get; } = IndexedDubbingPack.ResolveRoot(
+        Path.Combine(AppContext.BaseDirectory, "dubbing-packs"), Path.Combine(AppPaths.Data, "dubbing-packs"));
+    public ICloudVoice? CloudVoice { get; } = new ElevenLabsVoice((kind, milliseconds, text) => AiLog.Write(kind, milliseconds, text, null));
     public IDubbingModel? FastDubbing { get; } = WindowsVoiceModel.Available ? new WindowsVoiceModel() : null;
     public IAudioOutput? Audio { get; } = new WindowsAudioOutput();
     public IUpdater? Updater { get; } = new Updater();
@@ -307,7 +344,11 @@ public sealed class LiveServices : IAppServices
         }
     }
 
-    public ITextReader? MakeReader(string language) => WindowsOcrReader.Create(language);
+    public ITextReader? MakeReader(string language)
+    {
+        var reader = WindowsOcrReader.Create(language);
+        return reader is not null && language == "en" ? new ReviewedObjectiveReader(reader) : reader;
+    }
     public bool HasOcrLanguage(string language) => WindowsOcrReader.HasLanguage(language);
 
     /// <summary>Denetlenemeyen TV'ler için: TV uygulaması kendisi bağlanır.</summary>

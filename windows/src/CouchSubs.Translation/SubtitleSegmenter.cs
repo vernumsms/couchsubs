@@ -28,6 +28,9 @@ internal static partial class SubtitleSegmenter
         "location", "chapter", "mission", "task", "tutorial", "update", "info", "status", "level", "controls",
         "press", "hold", "tap", "remember", "example", "question", "answer", "result", "results", "time",
         "listen", "look", "wait", "okay", "ok", "well", "so", "yes", "no", "now", "then", "and", "but",
+        // These describe how a line is spoken, not who says it. A full ready
+        // translation retains the annotation instead of inventing a speaker.
+        "unknown language", "in spanish", "in italian", "in serbian",
     };
 
     /// <summary>Satır başındaki konuşmacı etiketi; tek sözcüklü başlıklar ("Note:", "Objective:") ad sayılmaz.</summary>
@@ -36,8 +39,16 @@ internal static partial class SubtitleSegmenter
         var match = SpeakerLabelPattern().Match(text);
         if (!match.Success) return null;
         var name = match.Groups["name"].Value;
-        return !name.Contains(' ') && NotNames.Contains(name) ? null : match;
+        return NotNames.Contains(name) ? null : match;
     }
+
+    // Full-turn lookup also encounters acronym/digit names and named roles. Keep
+    // those labels while rejecting OCR sentence fragments such as "How do.l".
+    [GeneratedRegex(@"^\p{Lu}[\p{L}\d'’.\-]*(?: (?:\p{Lu}[\p{L}\d'’.\-]*|&|the|of|member|staff|taker|artist|crew|owner)){0,3}$")]
+    private static partial Regex PackSpeakerLabelPattern();
+
+    internal static bool IsSpeakerLabelName(string name) =>
+        !NotNames.Contains(name) && PackSpeakerLabelPattern().IsMatch(name);
 
     /// <summary>Etiket parçasındaki ad ("ATREUS: " → "ATREUS"); etiket değilse null.</summary>
     public static string? LabelName(Piece piece) =>

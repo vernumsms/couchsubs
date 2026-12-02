@@ -47,6 +47,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 | System.Security.Cryptography.ProtectedData | MIT | https://github.com/dotnet/runtime |
 | Microsoft WebView2 SDK | BSD-3-Clause | https://www.nuget.org/packages/Microsoft.Web.WebView2 |
 | SSH.NET (LG TV connection) | MIT | https://github.com/sshnet/SSH.NET |
+| NLayer 3.0.1 (local MP3 decoding) | MIT, Mark Heath and Andrew Ward; license included in `licenses/NLayer.txt` | https://github.com/naudio/NLayer |
 | BouncyCastle.Cryptography (used by SSH.NET) | MIT | https://github.com/bcgit/bc-csharp |
 | Microsoft.Extensions.Logging.Abstractions (used by SSH.NET) | MIT | https://github.com/dotnet/runtime |
 

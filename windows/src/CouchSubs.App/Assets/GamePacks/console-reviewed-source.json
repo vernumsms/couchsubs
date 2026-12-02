@@ -1,0 +1,293 @@
+{
+  "sourceSha256": "4b4b0b033838d9dc5d7141ae316c946f8ca3aa0ab3a29c524ffc87e96ef53be2",
+  "policy": "Only individually reviewed additions and corrections; no blanket replacement or ambiguous import.",
+  "reviewed": [
+    {
+      "key": "42f4be1a4993c7c6",
+      "english": "Finna find ya ass...",
+      "old": "Götünü bulacağım...",
+      "turkish": "Birazdan bulacağım seni...",
+      "sourceTurkish": "Birazdan bulacağım seni...",
+      "reason": "Hitap içindeki ass sözcüğünün beden parçası olarak çevrilmesini giderir.",
+      "kind": "correction"
+    },
+    {
+      "key": "5f8c99859fd220b4",
+      "english": "Soft-ass dude.",
+      "old": "Yumuşak götlü herif.",
+      "turkish": "Ödleğin teki.",
+      "sourceTurkish": "Ödleğin teki.",
+      "reason": "Soft-ass deyimini ödleklik anlamıyla karşılar.",
+      "kind": "correction"
+    },
+    {
+      "key": "62b8ee998090d564",
+      "english": "Make it rain! Make it rain! Go Lexy! Go Lexy! 'Eyy...",
+      "old": "Yağdır! Yağdır! Hadi Lexy! Hadi Lexy! Heyy...",
+      "turkish": "Paraları saç! Yağdır paraları! Yürü be Lexy! Yürü be Lexy! 'Eyy...",
+      "sourceTurkish": "Paraları saç! Yağdır paraları! Yürü be Lexy! Yürü be Lexy! 'Eyy...",
+      "reason": "Make it rain deyiminin para saçma anlamını açıklar.",
+      "kind": "correction"
+    },
+    {
+      "key": "bfe1b72bc8428a99",
+      "english": "the diva left no crumbs",
+      "old": "diva hiç kırıntı bırakmadı",
+      "turkish": "diva ortalığı silip süpürdü",
+      "sourceTurkish": "diva ortalığı silip süpürdü",
+      "reason": "Left no crumbs deyimini mecaz anlamıyla karşılar.",
+      "kind": "correction"
+    },
+    {
+      "key": "82f32047f38169b9",
+      "english": "Brake lines are good, right? I don't want another accident like last time.",
+      "old": "Fren hatları iyi, değil mi? Geçen seferki gibi bir kaza daha istemiyorum.",
+      "turkish": "Fren hortumları sağlam, değil mi? Geçen seferki gibi bir kaza daha istemiyorum.",
+      "sourceTurkish": "Fren hortumları sağlam, değil mi? Geçen seferki gibi bir kaza daha istemiyorum.",
+      "reason": "Fren hattı yerine araç bağlamındaki fren hortumu terimini kullanır.",
+      "kind": "correction"
+    },
+    {
+      "key": "93265e60b52155b5",
+      "english": "Watch it, dumb-ass!",
+      "old": "Dikkat et, salak göt!",
+      "turkish": "Dikkat etsene, gerizekâlı!",
+      "sourceTurkish": "Önüne baksana gerizekalı!",
+      "reason": "Dumb-ass hakaretinin kelimesi kelimesine çevrilmesini giderir. Türkçe ifade kaynak cümleye göre ayrıca düzeltildi.",
+      "kind": "correction"
+    },
+    {
+      "key": "9cb56153108b4c6c",
+      "english": "Hey, so, uh, we were hoping to get a meeting with Raul?",
+      "old": "Hey, ee, Raul'la görüşmek istiyorduk da?",
+      "turkish": "Şey, biz Raul'la görüşebilir miyiz diyecektik de?",
+      "sourceTurkish": "Şey, biz Raul'la görüşebilir miyiz diyecektik de?",
+      "reason": "Görüşme talebinin soru ve nezaket biçimini korur.",
+      "kind": "correction"
+    },
+    {
+      "key": "bcbb79ea0c780644",
+      "english": "Literally can we not today?",
+      "old": "Bugün olmaz artık, ciddiyim?",
+      "turkish": "Bugün yapmasak olmaz mı cidden?",
+      "sourceTurkish": "Bugün yapmasak olmaz mı cidden?",
+      "reason": "Can we not soru kalıbını doğal Türkçeyle karşılar.",
+      "kind": "correction"
+    },
+    {
+      "key": "a6788ffbcf67ede6",
+      "english": "A bronze card featuring Maleek Rivers, a football player for the Vice City Manatees.",
+      "old": "Vice City Manatees futbolcusu Maleek Rivers'ın yer aldığı bronz kart.",
+      "turkish": "Vice City Manatees Amerikan futbolu oyuncusu Maleek Rivers'ın yer aldığı bronz kart.",
+      "sourceTurkish": "Vice City Manatees Amerikan futbolu oyuncusu Maleek Rivers'ın yer aldığı bronz kart.",
+      "reason": "Amerikan takımı bağlamında football sporunu açıklar.",
+      "kind": "correction"
+    },
+    {
+      "key": "e6761a2cea911803",
+      "english": "Ay, ay, we are too rich for you to be listening to us.",
+      "old": "Hey, hey, bizi dinlemek için fazla zenginiz.",
+      "turkish": "Hey, hey, bizi dinleyemeyeceğin kadar zenginiz.",
+      "sourceTurkish": "Hey, hey, bizi dinleyemeyeceğin kadar zenginiz.",
+      "reason": "Dinleyen kişiye yöneltilen ikinci şahıs anlamını korur.",
+      "kind": "correction"
+    },
+    {
+      "key": "3ca93febb90c54ba",
+      "english": "In Filipino: Come help me look over here!",
+      "old": "Gel, burada aramama yardım et!",
+      "turkish": "(Filipince) Gel, burada aramama yardım et!",
+      "sourceTurkish": "(Filipince) Gelin de buraya bakmama yardım edin!",
+      "reason": "Kaynak metindeki konuşma dili açıklamasını korur. Türkçe ifade kaynak cümleye göre ayrıca düzeltildi.",
+      "kind": "correction"
+    },
+    {
+      "key": "461cd1fb2e7a107c",
+      "english": "In Spanish: Give up, girl!",
+      "old": "Teslim ol, kızım!",
+      "turkish": "(İspanyolca) Teslim ol, kızım!",
+      "sourceTurkish": "(İspanyolca) Teslim ol, kızım!",
+      "reason": "Kaynak metindeki konuşma dili açıklamasını korur.",
+      "kind": "correction"
+    },
+    {
+      "key": "dccb475227ad67ee",
+      "english": "In Spanish: She should be on the guest list...",
+      "old": "Davetli listesinde olması lazım...",
+      "turkish": "(İspanyolca) Kız davetli listesinde olmalı...",
+      "sourceTurkish": "(İspanyolca) Kız davetli listesinde olmalı...",
+      "reason": "Kaynak metindeki konuşma dili açıklamasını korur.",
+      "kind": "correction"
+    },
+    {
+      "key": "ecd2cc01d2727ebb",
+      "english": "In Spanish: Fuck it! He's not a cop.",
+      "old": "Siktir et! Polis değil o.",
+      "turkish": "(İspanyolca) Siktir et! Polis değil bu.",
+      "sourceTurkish": "(İspanyolca) Siktir et! Polis değil bu.",
+      "reason": "Kaynak metindeki konuşma dili açıklamasını korur.",
+      "kind": "correction"
+    },
+    {
+      "key": "effbd59c63afb22f",
+      "english": "In Spanish: Shit. Who sees 'em?",
+      "old": "Siktir. Kim görüyor onları?",
+      "turkish": "(İspanyolca) Siktir. Onları kim görüyor?",
+      "sourceTurkish": "(İspanyolca) Siktir. Onları kim görüyor?",
+      "reason": "Kaynak metindeki konuşma dili açıklamasını korur.",
+      "kind": "correction"
+    },
+    {
+      "key": "00013228142709af",
+      "english": "He managed to hit three with his cruiser on the spot, then chased down the other two and hit them.",
+      "turkish": "Oracıkta üçüne devriye arabasıyla çarpmayı başarmış, sonra diğer ikisini de kovalayıp onlara da çarpmış.",
+      "sourceTurkish": "Oracıkta üçüne arabayla çarpmayı başarmış, sonra diğer ikisini de kovalayıp ezmiş.",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt. Türkçe ifade kaynak cümleye göre ayrıca düzeltildi.",
+      "kind": "addition"
+    },
+    {
+      "key": "10ed4a5b41ff39f2",
+      "english": "Well, lemme go find out. See ya.",
+      "turkish": "Neyse, gidip bir öğreneyim. Görüşürüz.",
+      "sourceTurkish": "Neyse, gidip bir öğreneyim. Görüşürüz.",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "19e5a0012d610b76",
+      "english": "Man, look. Listen. It's between us, a'ight? Nobody has to know you grabbed a dick and put it in Dante's hole.",
+      "turkish": "Bak oğlum. Dinle. Bu aramızda kalacak, tamam mı? Bir yarağı tutup Dante'nin deliğine soktuğunu kimsenin bilmesine gerek yok.",
+      "sourceTurkish": "Bak oğlum. Dinle. Bu aramızda kalacak, tamam mı? Bir yarağı tutup Dante'nin deliğine soktuğunu kimsenin bilmesine gerek yok.",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "2ab9e3eed7570b19",
+      "english": "Sponsored An ever-changing skyline",
+      "turkish": "Sponsorlu Sürekli değişen bir silüet",
+      "sourceTurkish": "Sponsorlu Sürekli değişen bir silüet",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "3cab52a113bb18fc",
+      "english": "You will be released from this program only when you have done what is necessary.",
+      "turkish": "Bu programdan sadece gerekeni yaptığın zaman serbest bırakılacaksın.",
+      "sourceTurkish": "Bu programdan sadece gerekeni yaptığın zaman serbest bırakılacaksın.",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "4f0b859b6beeb622",
+      "english": "Please! Please, don't! I-I got so much life to live, so many, so many things I ain't done! There's a whole flavor of Driip I ain't never tried! Please!",
+      "turkish": "Lütfen! Lütfen, yapma! Da-daha yaşayacak çok hayatım var, yapmadığım çok, çok şey var! Daha hiç denemediğim bir Driip aroması var! Lütfen!",
+      "sourceTurkish": "Lütfen! Lütfen, yapma! Da-daha yaşayacak çok hayatım var, yapmadığım çok, çok şey var! Daha hiç denemediğim bir Driip aroması var! Lütfen!",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "5f30c868856f8958",
+      "english": "I can't even wipe my ass with an apology, Santino, be useful. I know you secretly reserved an extra room for me...",
+      "turkish": "Özürle kıçımı bile silemem, Santino. Bir işe yara. Gizlice benim için fazladan bir oda ayırdığını biliyorum...",
+      "sourceTurkish": "Özrünüzle kıçımı bile silemem Santino, bir işe yara. Gizlice benim için fazladan bir oda ayırdığını biliyorum...",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt. Türkçe ifade kaynak cümleye göre ayrıca düzeltildi.",
+      "kind": "addition"
+    },
+    {
+      "key": "8170719a17da42c7",
+      "english": "Yeah, come on, push it! Let's go! Yes! Feel the burn! Taste it!",
+      "turkish": "Evet, hadi, bas! Hadi! Aynen öyle! Yanmayı hisset! Tadına bak!",
+      "sourceTurkish": "Evet, hadi, bas! Hadi! Aynen öyle! Yanmayı hisset! Tadına bak!",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "89b5e24cfb69cd4e",
+      "english": "Won't happen again. We've scaled up the operation. Family's on full lockdown. It's been quiet.",
+      "turkish": "Bir daha olmaz. Operasyonu büyüttük. Aile tam tecritte. Ortalık sakin.",
+      "sourceTurkish": "Bir daha olmaz. Operasyonu büyüttük. Aile tam tecritte. Ortalık sakindi.",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt. Türkçe ifade kaynak cümleye göre ayrıca düzeltildi.",
+      "kind": "addition"
+    },
+    {
+      "key": "9203f4aa17887666",
+      "english": "Where is the door? Where is the do- Fuck me...",
+      "turkish": "Kapı nerede? Kapı nere— Hassiktir ya...",
+      "sourceTurkish": "Kapı nerede? Kapı nere— Hassiktir ya...",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "9a1ea8cc340674d3",
+      "english": "You gotta step your money game up, like... we're reaching a critical point. I ain't booking you no more tables at the club without a bank account screenshot, baby. We getting real strict.",
+      "turkish": "Cüzdanı biraz daha açman lazım, yani... kritik bir noktaya geliyoruz. Banka hesabının ekran görüntüsü olmadan kulüpte sana bir daha masa ayırtmam bebeğim. Artık kurallarımız çok katı.",
+      "sourceTurkish": "Cüzdanı biraz daha açman lazım, yani... kritik bir noktaya geliyoruz. Banka hesabının ekran görüntüsü olmadan kulüpte sana bir daha masa ayırtmam bebeğim. Artık kurallarımız çok katı.",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "a2cccf338bb54192",
+      "english": "Respect where it's due for the tourist! Second place ain't bad!",
+      "turkish": "Turistin de hakkını vermek lazım! İkincilik de fena sayılmaz!",
+      "sourceTurkish": "Turistin de hakkını vermek lazım! İkincilik de fena sayılmaz!",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "ab26a258476eb95c",
+      "english": "Agh, shit! What are you fucking doing?",
+      "turkish": "Ah, sıçayım! Ne yapıyorsun amına koyayım?",
+      "sourceTurkish": "Ah, sıçayım! Ne sikime yapıyorsun sen?",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt. Türkçe ifade kaynak cümleye göre ayrıca düzeltildi.",
+      "kind": "addition"
+    },
+    {
+      "key": "bcaaea3e3ce34aef",
+      "english": "It's okay... if you can't get here... They said everything is fine.",
+      "turkish": "Sorun değil... gelemezsen de... Her şey yolunda dediler.",
+      "sourceTurkish": "Sorun değil... gelemezsen de... Her şey yolunda dediler.",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "d5ab2163a064798f",
+      "english": "See, in my place, couch faces the bed, so, when I bring a lady back to Casa Cal, I seat them on the couch,",
+      "turkish": "Bak şimdi, benim evde kanepe yatağa bakıyor, bu yüzden Casa Cal'e bir hatun attığımda kanepeye oturtuyorum,",
+      "sourceTurkish": "Bak şimdi, benim evde kanepe yatağa bakıyor, bu yüzden Casa Cal'e bir hatun attığımda kanepeye oturtuyorum,",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "de5cb545781e413d",
+      "english": "What the fuck are you telling me, bro?",
+      "turkish": "Bana ne anlatıyorsun sen amına koyayım?",
+      "sourceTurkish": "Bana ne anlatıyorsun sen amına koyayım?",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "e6e63c2c4065f647",
+      "english": "For some reason, you people deeply hate everything I represent! You just assaulted me! Don't deny it! I'm an empath, I know exactly what you're thinking...",
+      "turkish": "Nedense temsil ettiğim her şeyden derin bir nefret duyuyorsunuz! Bana saldırdınız! İnkâr etmeyin! Ben empatım, ne düşündüğünüzü çok iyi biliyorum...",
+      "sourceTurkish": "Nedense temsil ettiğim her şeyden derin bir nefret duyuyorsunuz! Bana saldırdın! İnkâr etme! Ben empatım, ne düşündüğünü aynen biliyorum...",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt. Türkçe ifade kaynak cümleye göre ayrıca düzeltildi.",
+      "kind": "addition"
+    },
+    {
+      "key": "ef56c282b07e7a29",
+      "english": "Oh, no, no, no. You listen to me and we're good. You drive when I say drive, you stop when I say stop.",
+      "turkish": "Yok ya, öyle değil. Lafımı dinlersen aramız iyi olur. Ben sür deyince sürersin, dur deyince durursun.",
+      "sourceTurkish": "Yok ya, öyle değil. Lafımı dinlersen aramız iyi olur. Ben sür deyince sürersin, dur deyince durursun.",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    },
+    {
+      "key": "f76c0a7870416c8d",
+      "english": "And it might be a good time for you to go on somewhere, playin' in my face like that.",
+      "turkish": "Karşımda böyle kafa bulduktan sonra toz olsan iyi edersin artık.",
+      "sourceTurkish": "Karşımda böyle kafa bulduktan sonra toz olsan iyi edersin artık.",
+      "reason": "İngilizce kaynakla karşılaştırılarak anlamı gözden geçirilmiş yeni kayıt.",
+      "kind": "addition"
+    }
+  ]
+}

@@ -1,0 +1,306 @@
+{
+  "policy": "Eight explicitly approved canonical lines plus sixteen individually reviewed whole OCR readings from the 2026-12-01 session. Whole PackKey.Canon lookup only; no fuzzy, substring, global name replacement or generated fragments. Subtitle corrections do not approve or reassign recorded audio.",
+  "sourceReport": "analiz/capiche/2026-12-01/subtitle-final-session-review.v8-evidence.json",
+  "sourceReportSha256": "4242274b2c87d07ef8e0012832dc1132e0365da1bb734ef8399ed3a94e279c33",
+  "packFile": "gta-6-session-reviewed.json.gz",
+  "packSha256": "0ac3f2a06bca3d75b27b2eac1de5a929247d1f2313fad44cae6d9acdd9aa3dc6",
+  "canonicalCount": 8,
+  "aliasCount": 16,
+  "entryCount": 24,
+  "previousReadyCount": 818088,
+  "expectedReadyCount": 818106,
+  "reviewed": [
+    {
+      "id": "readable-wakeup-unrelated-output",
+      "english": "Mr. Ye? Please wake up.",
+      "canon": "mr ye please wake up",
+      "key": "1335c8f47cc9d89c",
+      "turkish": "Bay Ye? Lütfen uyanın.",
+      "old": null,
+      "previousPack": null,
+      "localSourceEvidence": [
+        {
+          "index": 19517,
+          "state": "exact",
+          "speakerId": 58,
+          "english": "Mr. Ye? Please wake up."
+        },
+        {
+          "index": 25655,
+          "state": "exact",
+          "speakerId": 58,
+          "english": "Mr. Ye? Please wake up."
+        }
+      ],
+      "aliases": [
+        {
+          "english": "•Mr. Ye? Please vVåké up.",
+          "at": "2026-12-01 22:30:01.734",
+          "log": "ceviri.log",
+          "logLine": 592,
+          "evidenceIndex": 1,
+          "canon": "mr ye please vvake up",
+          "key": "b37ad2a378c1477d"
+        }
+      ]
+    },
+    {
+      "id": "rafa-escape-name-changed",
+      "english": "Escape with Rafa",
+      "canon": "escape with rafa",
+      "key": "250ecd015e5b91bd",
+      "turkish": "Rafa'yla kaç.",
+      "old": "Rafa'yla kaç",
+      "previousPack": "gta-6.json.gz",
+      "localSourceEvidence": [],
+      "aliases": [
+        {
+          "english": "Escape with Raé;a",
+          "at": "2026-12-01 21:58:56.515",
+          "log": "ceviri.log",
+          "logLine": 410,
+          "evidenceIndex": 0,
+          "canon": "escape with rae a",
+          "key": "4c4f57bfab33c167"
+        },
+        {
+          "english": "Escape i,vith P afa",
+          "at": "2026-12-01 21:59:01.765",
+          "log": "ceviri.log",
+          "logLine": 412,
+          "evidenceIndex": 2,
+          "canon": "escape i vith p afa",
+          "key": "0537553e1a657863"
+        },
+        {
+          "english": "Escape Nitti Rafa",
+          "at": "2026-12-01 21:59:02.279",
+          "log": "ceviri.log",
+          "logLine": 413,
+          "evidenceIndex": 3,
+          "canon": "escape nitti rafa",
+          "key": "2a951f12c73d8dc6"
+        }
+      ]
+    },
+    {
+      "id": "rescue-objective-missing-or-untranslated",
+      "english": "Rescue Rafa",
+      "canon": "rescue rafa",
+      "key": "d714a0c8e2d93169",
+      "turkish": "Rafa'yı kurtar.",
+      "old": "Rafa'yı kurtar",
+      "previousPack": "gta-6.json.gz",
+      "localSourceEvidence": [],
+      "aliases": [
+        {
+          "english": "RescuetR'afa",
+          "at": "2026-12-01 21:55:24.994",
+          "log": "ceviri.log",
+          "logLine": 355,
+          "evidenceScope": "Explicitly approved whole objective, isolated from logged neighboring dialogue or cache annotation",
+          "canon": "rescuetr afa",
+          "key": "3063a0af5437015e"
+        },
+        {
+          "english": "Rescue iRafä",
+          "at": "2026-12-01 21:55:25.700",
+          "log": "ceviri.log",
+          "logLine": 356,
+          "evidenceScope": "Explicitly approved whole objective, isolated from logged neighboring dialogue or cache annotation",
+          "canon": "rescue irafa",
+          "key": "366e36ed29fff80a"
+        },
+        {
+          "english": "Rafa / Q escue",
+          "at": "2026-12-01 21:55:55.900",
+          "log": "ceviri.log",
+          "logLine": 361,
+          "evidenceScope": "Explicitly approved whole objective, isolated from logged neighboring dialogue or cache annotation",
+          "canon": "rafa q escue",
+          "key": "0d5060f0f5bf173f"
+        }
+      ]
+    },
+    {
+      "id": "rafa-give-action-changed",
+      "english": "Give Rafa to Gustavo",
+      "canon": "give rafa to gustavo",
+      "key": "d833b719457681f7",
+      "turkish": "Rafa'yı Gustavo'ya ver.",
+      "old": "Rafa'yı Gustavo'ya ver",
+      "previousPack": "gta-6.json.gz",
+      "localSourceEvidence": [],
+      "aliases": [
+        {
+          "english": "Giye Rafa to Gustavo",
+          "at": "2026-12-01 22:02:20.859",
+          "log": "ceviri.log",
+          "logLine": 469,
+          "evidenceScope": "Explicitly approved whole objective, isolated from logged neighboring dialogue or cache annotation",
+          "canon": "giye rafa to gustavo",
+          "key": "fec9cc09b97bcbd1"
+        },
+        {
+          "english": "Gjye Rafa to Gustavo",
+          "at": "2026-12-01 22:02:21.332",
+          "log": "ceviri.log",
+          "logLine": 470,
+          "evidenceScope": "Explicitly approved whole objective, isolated from logged neighboring dialogue or cache annotation",
+          "canon": "gjye rafa to gustavo",
+          "key": "913efd433e95cce8"
+        }
+      ]
+    },
+    {
+      "id": "rest-day-birthday",
+      "english": "I am so fucking tired. They don't know what a rest day is.",
+      "canon": "i am so fucking tired they don t know what a rest day is",
+      "key": "ebb407f60636cd17",
+      "turkish": "Çok yoruldum, lan. Dinlenme günü nedir bilmiyorlar.",
+      "old": null,
+      "previousPack": null,
+      "localSourceEvidence": [
+        {
+          "index": 24153,
+          "state": "exact",
+          "speakerId": 3,
+          "english": "I am so fucking tired. They don't know what a rest day is."
+        },
+        {
+          "index": 24154,
+          "state": "exact",
+          "speakerId": 3,
+          "english": "I am so fucking tired. They don't know what a rest day is."
+        }
+      ],
+      "aliases": [
+        {
+          "english": "I am so fucking tired. ' Ihey don't know whit a nestidåy is.",
+          "at": "2026-12-01 23:40:42.583",
+          "log": "ceviri.log",
+          "logLine": 669,
+          "evidenceIndex": 0,
+          "canon": "i am so fucking tired ihey don t know whit a nestiday is",
+          "key": "772dfdb2264612af"
+        },
+        {
+          "english": "I am so fucking tired. They don't know whit a rest dåy is.",
+          "at": "2026-12-01 23:40:42.584",
+          "log": "ceviri.log",
+          "logLine": 670,
+          "evidenceIndex": 1,
+          "canon": "i am so fucking tired they don t know whit a rest day is",
+          "key": "7c7083cb6080392b"
+        }
+      ]
+    },
+    {
+      "id": "gym-to-gynecologist",
+      "english": "Did I tell you I ran into Cisco the other day, outside the gym?",
+      "canon": "did i tell you i ran into cisco the other day outside the gym",
+      "key": "3a5850c42448ea91",
+      "turkish": "Geçen gün spor salonunun önünde Cisco'ya rastladığımı sana söyledim mi?",
+      "old": "Geçen gün salonun dışında Cisco'ya rastladığımı söyledim mi?",
+      "previousPack": "gta-6.json.gz",
+      "localSourceEvidence": [
+        {
+          "index": 24139,
+          "state": "exact",
+          "speakerId": 3,
+          "english": "Did I tell you I ran into Cisco the other day, outside the gym?"
+        }
+      ],
+      "aliases": [
+        {
+          "english": "Did I tell you I ran into Cisco the other dayr outside the gyno",
+          "at": "2026-12-01 23:41:38.056",
+          "log": "ceviri.log",
+          "logLine": 674,
+          "evidenceIndex": 2,
+          "canon": "did i tell you i ran into cisco the other dayr outside the gyno",
+          "key": "c5ed1a704e240ee0"
+        }
+      ]
+    },
+    {
+      "id": "skip-my-entrance-fragmented",
+      "english": "But skip to the part when I come in.",
+      "canon": "but skip to the part when i come in",
+      "key": "eb17bcdedf8dca0b",
+      "turkish": "Ama benim devreye girdiğim kısma geç.",
+      "old": "Ama benim geldiğim kısma atla.",
+      "previousPack": "gta-6.json.gz",
+      "localSourceEvidence": [
+        {
+          "index": 22976,
+          "state": "exact",
+          "speakerId": 231,
+          "english": "But skip to the part when I come in."
+        }
+      ],
+      "aliases": [
+        {
+          "english": "But skip to theoait vyheml come in.",
+          "at": "2026-12-01 22:09:26.671",
+          "log": "ceviri.log",
+          "logLine": 529,
+          "evidenceIndex": 0,
+          "canon": "but skip to theoait vyheml come in",
+          "key": "07bfa63044c9e54c"
+        },
+        {
+          "english": "Butskiplto the.pqrt wheml come in.",
+          "at": "2026-12-01 22:09:26.941",
+          "log": "ceviri.log",
+          "logLine": 530,
+          "evidenceIndex": 1,
+          "canon": "butskiplto the pqrt wheml come in",
+          "key": "8e058df078710a7d"
+        }
+      ]
+    },
+    {
+      "id": "take-two-pronoun-quantity",
+      "english": "Oh no, wait. I'll take two!",
+      "canon": "oh no wait i ll take two",
+      "key": "49d60d3ec02fcaf1",
+      "turkish": "Yok, bekle. İki tane alayım!",
+      "old": "Aa yok, bekle. İki tane alayım!",
+      "previousPack": "gta-6.json.gz",
+      "localSourceEvidence": [
+        {
+          "index": 23056,
+          "state": "exact",
+          "speakerId": 230,
+          "english": "Oh no, wait. I'll take two!"
+        }
+      ],
+      "aliases": [
+        {
+          "english": "Oh no, wait, Ull take two!",
+          "at": "2026-12-01 22:14:20.112",
+          "log": "ceviri.log",
+          "logLine": 588,
+          "evidenceIndex": 1,
+          "canon": "oh no wait ull take two",
+          "key": "3315e048e67d99fb"
+        },
+        {
+          "english": "Oh no, waii. fll take two!",
+          "at": "2026-12-01 22:14:20.112",
+          "log": "ceviri.log",
+          "logLine": 589,
+          "evidenceIndex": 2,
+          "canon": "oh no waii fll take two",
+          "key": "9d9d77979ec235d1"
+        }
+      ]
+    }
+  ],
+  "explicitlyExcluded": [
+    "Mixed dialogue: Don't play with me, kid, Escape with Rafa",
+    "Severe partial: But sKip'to the pail come in.",
+    "Missing first person: Ohsno, Bait. take two!"
+  ]
+}

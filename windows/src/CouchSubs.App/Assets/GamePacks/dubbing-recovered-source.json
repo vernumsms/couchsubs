@@ -1,0 +1,556 @@
+{
+  "scope": "43 earlier recovered fragments plus 10 context/grammar corrections from independently corroborated English keys. ASR is evidence, never copied automatically.",
+  "reviewed": [
+    {
+      "id": 14,
+      "en": "I stole it for my mother",
+      "tr": null,
+      "key": "6fe8765acb792e68",
+      "turkish": "Annem için çaldım.",
+      "old": "Annem için çaldım.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 27,
+      "en": "but he drives like a bitch, so",
+      "tr": null,
+      "key": "857746dd1cad2df8",
+      "turkish": "Ama amcık gibi sürüyor, yani...",
+      "old": "ama karı gibi araba kullanıyor, o yüzden...",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 29,
+      "en": "Worse than my abuela. And she has cataracts",
+      "tr": null,
+      "key": "7e10c1730539f3b3",
+      "turkish": "Büyükannemden beter. Bir de kataraktı var.",
+      "old": null,
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 30,
+      "en": "That's enough!",
+      "tr": null,
+      "key": "7d7750121e143192",
+      "turkish": "Yeter bu kadar!",
+      "old": "Yeter artık.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 35,
+      "en": "I said that's enough",
+      "tr": null,
+      "key": "e3ff9c2f13e2c776",
+      "turkish": "Yeter dedim!",
+      "old": "Yeter dedim.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 48,
+      "en": "they coming",
+      "tr": null,
+      "key": "f4fc1f0e3250d8eb",
+      "turkish": "Geliyorlar mı?",
+      "old": "Geliyorlar mı?",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 228,
+      "en": "So if you could just watch",
+      "tr": "Yani sadece bakarsan-",
+      "key": "3a618fa4c43b0ae5",
+      "turkish": "Bir göz kulak olursan...",
+      "old": "Yani sadece bakarsan-",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 229,
+      "en": "Oh, but you don't have to",
+      "tr": null,
+      "key": "70fcfd7802885829",
+      "turkish": "Ah, ama gerek yok.",
+      "old": null,
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 230,
+      "en": "I'm not going anywhere, it's just two minutes",
+      "tr": null,
+      "key": "01b491af2d21182f",
+      "turkish": "Uzağa gitmiyorum, sadece iki dakika.",
+      "old": "Bir yere gitmiyorum, iki dakika sadece.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 247,
+      "en": "That's it?",
+      "tr": "İşte böyle!",
+      "key": "091dacd466d10924",
+      "turkish": "Bu kadar mı?",
+      "old": "İşte böyle!",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 284,
+      "en": "I had to",
+      "tr": null,
+      "key": "431dda7c276e4836",
+      "turkish": "Mecburdum.",
+      "old": "Yapmak zorundaydım.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 305,
+      "en": "Ma'am. We're taking you to the hospital",
+      "tr": null,
+      "key": "c97e6bf365c3b26c",
+      "turkish": "Hanımefendi, sizi hastaneye götürüyoruz.",
+      "old": null,
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 313,
+      "en": "Hey! Let me g-go. I gotta get back to the",
+      "tr": null,
+      "key": "f7bff7fc54d78658",
+      "turkish": "Hey! B-bırak beni. Geri dönmem gerek...",
+      "old": null,
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 338,
+      "en": "a Jason Duval",
+      "tr": null,
+      "key": "d85d14c9f39015d2",
+      "turkish": "Jason Duval diye biri.",
+      "old": "Jason Duval diye biri.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 779,
+      "en": "Right, baby? She's fine",
+      "tr": "Değil mi bebeğim? O iyi.",
+      "key": "4c98a0af89bf2b5a",
+      "turkish": "Değil mi bebeğim? Bir şeyi yok.",
+      "old": "Değil mi bebeğim? O iyi.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 820,
+      "en": "It was a regular drop like any other",
+      "tr": null,
+      "key": "bd613a64ea4e1423",
+      "turkish": "Her zamanki gibi sıradan bir teslimattı.",
+      "old": null,
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 824,
+      "en": "It's just cosmetic. Yeah",
+      "tr": "Sadece görüntüde, evet!",
+      "key": "86b0b5b2902ad688",
+      "turkish": "Sadece kozmetik hasar. Evet!",
+      "old": "Sadece görüntüde, evet!",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 825,
+      "en": "cosmetic. Yeah",
+      "tr": null,
+      "key": "9d37ede3b2ca9c23",
+      "turkish": "Kozmetik mi? Öyle mi?",
+      "old": null,
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 827,
+      "en": "Yeah, of course. Pay the man",
+      "tr": null,
+      "key": "169498b493de28ef",
+      "turkish": "Evet, tabii. Ver adamın parasını.",
+      "old": null,
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 831,
+      "en": "I see. Yeah. Mm-hmm",
+      "tr": null,
+      "key": "d21bd49a79fc9c0f",
+      "turkish": "Görüyorum. Evet. Hı hı.",
+      "old": null,
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 840,
+      "en": "In the outfit. Man, we- look",
+      "tr": "Kıyafetle. Dostum, biz- bak...",
+      "key": "3611c24ff91a8336",
+      "turkish": "Ekipte yani. Abi, biz... Bak...",
+      "old": "Kıyafetle. Dostum, biz- bak...",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 864,
+      "en": "Yeah, thanks, Brian",
+      "tr": null,
+      "key": "3dcc1121731f61eb",
+      "turkish": "Tamam, sağ ol Brian.",
+      "old": "Evet, sağ ol, Brian.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 976,
+      "en": "Alright, I'mma let you go",
+      "tr": "Tamam, seni bırakayım artık.",
+      "key": "37a750ee0898fe57",
+      "turkish": "Tamam, seni daha fazla tutmayayım.",
+      "old": "Tamam, seni bırakayım artık.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1065,
+      "en": "you and your car had a falling out",
+      "tr": null,
+      "key": "a474daba51a2affe",
+      "turkish": "Arabanla aranız mı bozuldu?",
+      "old": null,
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1212,
+      "en": "Dispatch, this is unit nine-thirteen, impound is complete",
+      "tr": "Merkez, burası dokuz-on üç numaralı birim, araç çekme tamamlandı.",
+      "key": "9183f9dc3a5782d5",
+      "turkish": "Merkez, ben 9-13 ekibi. Araç çekme işlemi tamamlandı.",
+      "old": "Merkez, burası dokuz-on üç numaralı birim, araç çekme tamamlandı.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1220,
+      "en": "Little dick, lotta nugs, you got me",
+      "tr": null,
+      "key": "41c8ed6a1b792f74",
+      "turkish": "Çükü küçük, otu bol, anladın mı?",
+      "old": "Ufak sik, bol ot, anladın mı?",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1451,
+      "en": "Jason. Jason, don't",
+      "tr": null,
+      "key": "7f92469a1875240a",
+      "turkish": "Jason. Jason, yapma.",
+      "old": "Jason, Jason, yapma.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1546,
+      "en": "That's what I like to hear.",
+      "tr": "İşte bunu duymayı severim.",
+      "key": "6c63c4c5ebeca41c",
+      "turkish": "İşte duymak istediğim bu.",
+      "old": "İşte bunu duymayı severim.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1555,
+      "en": "Thanks, Lori",
+      "tr": null,
+      "key": "a6741151947c8b2d",
+      "turkish": "Sağ ol, Lori.",
+      "old": "Sağ ol, Lori.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1560,
+      "en": "Them was the days we had, didn't we",
+      "tr": null,
+      "key": "674d9ea6a65f8af1",
+      "turkish": "Ne günlerdi ama, değil mi?",
+      "old": "Ne günlerdi ama, değil mi?",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1604,
+      "en": "so it's too risky for me to dive with you",
+      "tr": null,
+      "key": "6386fccfd0bdd2cf",
+      "turkish": "O yüzden seninle dalmam çok riskli.",
+      "old": "o yüzden seninle dalmam çok riskli.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1624,
+      "en": "Hey, guys. Watch your step",
+      "tr": "Hey millet, ayağınızın altına bakın",
+      "key": "e26eed8dd855d206",
+      "turkish": "Selam beyler. Bastığınız yere dikkat edin.",
+      "old": "Hey millet, ayağınızın altına bakın",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1628,
+      "en": "Yeah, more like worst man",
+      "tr": null,
+      "key": "729b73e81f786380",
+      "turkish": "Sağdıç değil, baş belası desene.",
+      "old": "Evet, daha çok solda sıfır.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1701,
+      "en": "Jason, you're with Kyle",
+      "tr": null,
+      "key": "b4f93a98cbcaa48b",
+      "turkish": "Jason, sen Kyle'lasın.",
+      "old": "Jason, sen Kyle'la olacaksın.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1706,
+      "en": "Who said I have to write a speech",
+      "tr": null,
+      "key": "dc546f655d6cacf1",
+      "turkish": "Konuşma hazırlamam gerektiğini kim söyledi?",
+      "old": "Konuşma yazmam gerektiğini kim söyledi?",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1811,
+      "en": "I swam through",
+      "tr": null,
+      "key": "965fec0a730941c0",
+      "turkish": "Yüzerek içinden geçtim...",
+      "old": "Yüzerek içinden geçtim",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1812,
+      "en": "Didn't I tell you stay with your buddy",
+      "tr": "Arkadaşının yanında kal demedim mi sana?",
+      "key": "8f86a9efc284a30f",
+      "turkish": "Dalış eşinden ayrılma demedim mi sana?",
+      "old": "Arkadaşının yanında kal demedim mi sana?",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1813,
+      "en": "the wreck, I got stuck",
+      "tr": null,
+      "key": "fdf65acd331203eb",
+      "turkish": "Batığın içinde sıkışıp kaldım.",
+      "old": null,
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1819,
+      "en": "Yeah, say less, man",
+      "tr": null,
+      "key": "23fe84bde48ce46e",
+      "turkish": "Aynen, fazla söze gerek yok dostum.",
+      "old": "Evet, daha fazlasını söylemene gerek yok, dostum.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1821,
+      "en": "You find anything",
+      "tr": null,
+      "key": "021e549cd07a118a",
+      "turkish": "Bir şey buldun mu?",
+      "old": "Bir şey buldun mu?",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1825,
+      "en": "Ahoy there",
+      "tr": null,
+      "key": "94c0c9d847ecaa45",
+      "turkish": "Ahoy!",
+      "old": "Hey, selam!",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1861,
+      "en": "Really fucking scary",
+      "tr": null,
+      "key": "621fb55840c130ca",
+      "turkish": "Çok korkunçtu amına koyayım.",
+      "old": "Harbiden korkunçtu amına koyayım.",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 1862,
+      "en": "I told you it was gonna be like that",
+      "tr": null,
+      "key": "2465c595ecd69c67",
+      "turkish": "Sana böyle olacağını söylemiştim.",
+      "old": "Öyle olacağını söylemiştim!",
+      "source": "Capiche exact-index recovery + independently located English source + assistant translation review"
+    },
+    {
+      "id": 2029,
+      "en": "washed ashore by a capricious fate yet spared from the great abyss",
+      "key": "3ff667fe22c4291e",
+      "turkish": "Kaprisli bir kader beni kıyıya savurdu ama dipsiz derinliklerden kurtuldum.",
+      "old": "Kaprisli bir kaderin kıyıya vurduğu, ama büyük uçurumdan kurtulan.",
+      "reason": "Fix dangling Turkish relative clause; retain fate, washing ashore and escape from the abyss.",
+      "source": "Exact provider index plus existing base-pack English key; assistant context/translation review"
+    },
+    {
+      "id": 2035,
+      "en": "hark an unearthly sound beckons",
+      "key": "c5b1cf657cb7e30e",
+      "turkish": "Dinle! Doğaüstü bir ses beni çağırıyor.",
+      "old": "• Dinle, dünyevi olmayan bir ses çağırıyor,",
+      "reason": "Remove stray bullet and render hark/unearthly/beckons as a clear sentence.",
+      "source": "Exact provider index plus existing base-pack English key; assistant context/translation review"
+    },
+    {
+      "id": 2040,
+      "en": "on second thoughts maybe something else",
+      "key": "acedd4502bbf2a27",
+      "turkish": "Bir daha düşününce... Belki başka bir şey.",
+      "old": "Bir daha düşününce, belki başka bir şey",
+      "reason": "Restore readable punctuation to the unfinished reconsideration.",
+      "source": "Exact provider index plus existing base-pack English key; assistant context/translation review"
+    },
+    {
+      "id": 2042,
+      "en": "fire fresh water perhaps yet somehow",
+      "key": "676bb379b835d553",
+      "turkish": "Ateş, belki içme suyu... Ama nedense...",
+      "old": "ateş, belki tatlı su, ama nedense,",
+      "reason": "Fresh water sought for survival means drinking water; retain fragment/transition.",
+      "source": "Exact provider index plus existing base-pack English key; assistant context/translation review"
+    },
+    {
+      "id": 2047,
+      "en": "it doesn't look like i can do much here if only i could reset my failures",
+      "key": "00dbbd11a925720c",
+      "turkish": "Burada pek bir şey yapamayacağım galiba. Keşke hatalarımı sıfırlayabilsem.",
+      "old": "Burada pek bir şey yapabileceğim yok gibi. Keşke hatalarımı sıfırlayabilsem.",
+      "reason": "Repair unnatural Turkish predicate while retaining uncertainty and reset failures.",
+      "source": "Exact provider index plus existing base-pack English key; assistant context/translation review"
+    },
+    {
+      "id": 2051,
+      "en": "the door won't budge i sense it's bound not by lock or key",
+      "key": "5d6f7f81b45e8fa4",
+      "turkish": "Kapı kıpırdamıyor. Sanırım onu kapalı tutan şey ne kilit ne anahtar...",
+      "old": "Kapı kıpırdamıyor. Onu kilit ya da anahtar değil, başka bir şey tutuyor gibi,",
+      "reason": "Coordinate with the following source fragment; preserve uncertainty and lock/key contrast.",
+      "source": "Exact provider index plus existing base-pack English key; assistant context/translation review"
+    },
+    {
+      "id": 2051,
+      "en": "the door won't budge i sense its bound not by lock or key",
+      "key": "0d01a7f931103e1d",
+      "turkish": "Kapı kıpırdamıyor. Sanırım onu kapalı tutan şey ne kilit ne anahtar...",
+      "old": "Kapı kıpırdamıyor. Onu kilit ya da anahtar değil, başka bir şey tutuyor gibi,",
+      "reason": "Coordinate with the following source fragment; preserve uncertainty and lock/key contrast.",
+      "source": "Exact provider index plus existing base-pack English key; assistant context/translation review"
+    },
+    {
+      "id": 2052,
+      "en": "but by something else entirely",
+      "key": "3e1eb270a8c2ed0b",
+      "turkish": "...bambaşka bir şey.",
+      "old": "ama tamamen başka bir şeyden.",
+      "reason": "Complete the immediately preceding door sentence instead of an incorrect causal suffix.",
+      "source": "Exact provider index plus existing base-pack English key; assistant context/translation review"
+    },
+    {
+      "id": 2071,
+      "en": "extraction procedures are now operational",
+      "key": "5314f1fa3fe85287",
+      "turkish": "Tahliye işlemleri artık devrede.",
+      "old": "Tahliye prosedürleri artık iş başında.",
+      "reason": "Procedures become operational; avoid treating them as people at work.",
+      "source": "Exact provider index plus existing base-pack English key; assistant context/translation review"
+    },
+    {
+      "id": 2078,
+      "en": "gear number two you're on a roll here",
+      "key": "43396a464af708dd",
+      "turkish": "İkinci dişli de tamam. Açıldın valla.",
+      "old": "İkinci vites, coştun bakıyorum",
+      "reason": "Earlier lines explicitly ask to collect gears; gear means a cog here, not a vehicle transmission gear.",
+      "source": "Exact provider index plus existing base-pack English key; assistant context/translation review"
+    },
+    {
+      "id": 2183,
+      "en": "Wait, hold on, hold on. When I read about them putting you away, they...",
+      "key": "5bc488ca8aba6c8f",
+      "turkish": "Dur, bekle, bekle. Seni hapse attıklarını okuduğumda, onlar...",
+      "reason": "Retain the interrupted complete clause and transition to the following baby question.",
+      "source": "Exact English source plus neighboring scene review; assistant Turkish review 2026-12-01 20:10"
+    },
+    {
+      "id": 3811,
+      "en": "still just going strong after all these years",
+      "key": "3e3930ee9740cda9",
+      "turkish": "Bunca yıldan sonra hâlâ dimdik ayakta.",
+      "reason": "Retain the explicit passage of years missing from the abbreviated audio.",
+      "source": "Exact English source plus neighboring scene review; assistant Turkish review 2026-12-01 20:10"
+    },
+    {
+      "id": 3812,
+      "en": "They don't make",
+      "key": "0d2d0bdec424a460",
+      "turkish": "Artık böyle...",
+      "reason": "The following source continues with clubs like back in our days; this fragment leads into the existing Turkish sentence about such clubs no longer being made.",
+      "source": "Exact English source plus neighboring scene review; assistant Turkish review 2026-12-01 20:10"
+    },
+    {
+      "id": 4021,
+      "en": "Leave it!",
+      "key": "a158bc91f8b23c95",
+      "turkish": "Boş ver!",
+      "reason": "Reviewed short imperative; preserve a direct offline subtitle for this source key.",
+      "source": "Exact English source plus neighboring scene review; assistant Turkish review 2026-12-01 20:10"
+    },
+    {
+      "id": 4451,
+      "en": "Say \"Vice City, baby",
+      "key": "ba2ba9e5d0206297",
+      "turkish": "“Vice City, bebeğim” deyin.",
+      "reason": "Photo-pose prompt before the group repeats Vice City; retain instruction and quoted phrase.",
+      "source": "Exact English source plus neighboring scene review; assistant Turkish review 2026-12-01 20:10"
+    },
+    {
+      "id": 4464,
+      "en": "In Couture Criminali",
+      "key": "a224317e3d2e5d7d",
+      "turkish": "Couture Criminali kıyafetleriyle.",
+      "reason": "Fashion brand remains a proper name; in refers to wearing the brand during the preceding song line.",
+      "source": "Exact English source plus neighboring scene review; assistant Turkish review 2026-12-01 20:10"
+    },
+    {
+      "id": 5151,
+      "en": "We good to go?",
+      "key": "902c797146e07f50",
+      "turkish": "Gitmeye hazır mıyız?",
+      "reason": "Retain the question about readiness to leave.",
+      "source": "Exact English source plus neighboring scene review; assistant Turkish review 2026-12-01 20:10"
+    },
+    {
+      "id": 3170,
+      "en": "Hey! You got somethin' that belongs to me!",
+      "key": "d27d9e2b82930608",
+      "turkish": "Hey! Sende bana ait bir şey var!",
+      "reason": "Correct the holder from first person to second person; source says You got something that belongs to me.",
+      "source": "Exact English source plus neighboring scene review; assistant Turkish review 2026-12-01 20:10"
+    },
+    {
+      "id": 4948,
+      "en": "You gonna sell this chopper, too?",
+      "key": "506f139eff1e1dbc",
+      "turkish": "Bu helikopteri de mi satacaksın?",
+      "reason": "Mission 17 explicitly says in the chopper, you are flying (row 4823), confirming helicopter rather than a motorcycle.",
+      "source": "Exact English source plus neighboring scene review; assistant Turkish review 2026-12-01 20:10"
+    }
+  ],
+  "additions": 10,
+  "corrections": 33
+}

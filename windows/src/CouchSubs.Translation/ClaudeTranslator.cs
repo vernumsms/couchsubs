@@ -858,6 +858,11 @@ public sealed partial class ClaudeTranslator : IProgressiveTranslator, IPrefetch
     internal static bool SameStoredLine(string a, string b)
     {
         if (a == b) return a.Length > 0;
+        // A nearly identical warning can name a different vehicle/year or quantity.
+        // Subtitle deduplication tolerates OCR noise in digits; cached translations must not.
+        // Preserve whole numeric tokens and their order before any prefix/fuzzy matching.
+        if (!a.Split(' ').Where(word => word.Any(char.IsNumber))
+                .SequenceEqual(b.Split(' ').Where(word => word.Any(char.IsNumber)))) return false;
         var (shortKey, longKey) = a.Length <= b.Length ? (a, b) : (b, a);
         // Başa eklenen konuşmacı adı ya da kesik ilk/son sözcük: en çok iki sözcük fazlası, sözcük sınırında.
         // "fastest route is the north door" / "… it may be flooded" eşleşmez (sonraki cümle çevrilmeden kalıyordu).

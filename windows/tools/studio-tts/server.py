@@ -125,6 +125,9 @@ class OmniVoiceEngine:
         if voice not in self.prompts:
             # Örneğin metni verilmezse model kendi Whisper'ıyla bir kez yazıya döker.
             self.prompts[voice] = self.model.create_voice_clone_prompt(ref_audio=voice)
+            # Whisper ekran kartında kalırsa bellek taşar ve üretim ~20 kat yavaşlar; gerekince yeniden yüklenir.
+            self.model._asr_pipe = None
+            torch.cuda.empty_cache()
         audio = self.model.generate(text=text, voice_clone_prompt=self.prompts[voice], num_step=self.steps)
         return np.asarray(audio[0])
 

@@ -8,6 +8,73 @@ namespace CouchSubs.Shell.Tests;
 
 public class DubberTests
 {
+    [Fact]
+    public async Task StrictIndexedModeNeverFallsBackToAnArbitraryVoice()
+    {
+        var audio = new FakeAudio();
+        var synth = new FakeSynth();
+        using var server = new SubtitleServer(0);
+        var attempted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var dubber = new Dubber(new FakeModel(synth), audio, () => server, () => 8787, action => action())
+        {
+            Output = DubbingOutput.Computer,
+            IndexedOnly = () => true,
+            IndexedPrepared = _ => { attempted.SetResult(); return null; },
+            Prepared = _ => throw new Exception("Eski sesi kullanmamalı"),
+            Cloud = (_, _) => throw new Exception("Buluta gitmemeli"),
+        };
+        dubber.Speak([new SpokenLine("Unknown speaker.", "Konuşan belirsiz.")]);
+        await attempted.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        await Task.Delay(50);
+        Assert.Equal(0, audio.Played);
+        Assert.Empty(synth.Calls);
+    }
+
+    [Fact]
+    public async Task NextIndexedLineDoesNotWaitForThePreviousRecordingToFinish()
+    {
+        var audio = new FakeAudio();
+        using var server = new SubtitleServer(0);
+        await using var dubber = new Dubber(new UninstalledModel(), audio, () => server, () => 8787, action => action())
+        {
+            Output = DubbingOutput.Computer,
+            IndexedOnly = () => true,
+            IndexedPrepared = _ => new SpeechAudio(new float[24000 * 10], 24000),
+        };
+        dubber.Speak([new SpokenLine("First.", "Birinci.", "Jason")]);
+        await WaitUntil(() => audio.Played == 1);
+        dubber.Speak([new SpokenLine("Second.", "İkinci.", "Lucia")]);
+        await WaitUntil(() => audio.Played == 2); // WaitUntil times out well before the ten-second first recording.
+        Assert.True(audio.Stopped >= 2);
+    }
+    private sealed class UninstalledModel : IDubbingModel
+    {
+        public bool IsInstalled => false;
+        public long DownloadBytes => 0;
+        public Task DownloadAsync(IProgress<double> progress, CancellationToken cancellationToken) => Task.CompletedTask;
+        public byte[] VoiceFile(DubbingVoice voice) => throw new Exception("Model dosyası okunmamalı");
+        public ISpeechSynthesizer CreateSynthesizer() => throw new Exception("Motor başlatılmamalı");
+    }
+
+    [Fact]
+    public async Task IndexedRecordingPlaysWithoutTtsModelOrCloudAndKeepsItsTiming()
+    {
+        var audio = new FakeAudio();
+        using var server = new SubtitleServer(0);
+        await using var dubber = new Dubber(new UninstalledModel(), audio, () => server, () => 8787, action => action())
+        {
+            Output = DubbingOutput.Computer,
+            IndexedPrepared = _ => new SpeechAudio(new float[4800], 24000),
+            Prepared = _ => throw new Exception("Eski Türkçe anahtara düşmemeli"),
+            Cloud = (_, _) => throw new Exception("Buluta istek gitmemeli"),
+            PreparedWho = _ => "wrong legacy voice",
+            Role = (_, _) => throw new Exception("Eski karakter doğrulaması uygulanmamalı"),
+        };
+        dubber.Prepare();
+        dubber.Speak([new SpokenLine("Hello.", "Merhaba.", "Jason")]);
+        await WaitUntil(() => audio.Played == 1);
+        Assert.Equal(0.2, SpeechAudio.FromWav(audio.Last!).Duration, 3);
+    }
     private sealed class FakeSynth : ISpeechSynthesizer
     {
         public List<(string Text, Uri Voice)> Calls { get; } = [];
@@ -37,9 +104,10 @@ public class DubberTests
 
     private sealed class FakeAudio : IAudioOutput
     {
+        public byte[]? Last;
         public int Played;
         public int Stopped;
-        public void Play(byte[] wav) => Interlocked.Increment(ref Played);
+        public void Play(byte[] wav) { Last = wav; Interlocked.Increment(ref Played); }
         public void Stop() => Interlocked.Increment(ref Stopped);
     }
 

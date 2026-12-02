@@ -34,7 +34,7 @@ public sealed class SubtitleStabilizer(double similarity = 0.85, int stableFrame
     /// </summary>
     public string? Early { get; private set; }
 
-    public StabilizerAction Feed(string rawText)
+    public StabilizerAction Feed(string rawText, bool readyTranslation = false, bool exactMatch = false)
     {
         Early = null;
         var text = TextMatch.Normalize(rawText);
@@ -53,7 +53,7 @@ public sealed class SubtitleStabilizer(double similarity = 0.85, int stableFrame
         }
 
         emptyCount = 0;
-        if (TextMatch.IsSimilar(text, candidate, similarity))
+        if (exactMatch ? text == candidate : TextMatch.IsSimilar(text, candidate, similarity))
         {
             candidateCount++;
         }
@@ -64,8 +64,9 @@ public sealed class SubtitleStabilizer(double similarity = 0.85, int stableFrame
         }
         // Daktilo efektinde metin büyürken aday değişir; tamamlanıp kararlı olunca gider.
         // Noktalamayla biten satır zaten tamamdır; hızlı konuşmada beklemeden ilk karede gider.
-        var ready = candidateCount == stableFrames || (fastSentences && candidateCount == 1 && EndsSentence(rawText));
-        var known = TextMatch.IsSimilar(text, sent, similarity) || TextMatch.IsSameSubtitle(text, sent);
+        var ready = readyTranslation || candidateCount == stableFrames || (fastSentences && candidateCount == 1 && EndsSentence(rawText));
+        // Ayrı hazır cümleler yalnız bir sözcükle farklı olabilir; benzerlik bunları yutmamalı.
+        var known = readyTranslation || exactMatch ? text == sent : TextMatch.IsSimilar(text, sent, similarity) || TextMatch.IsSameSubtitle(text, sent);
         // İlk kez görülen tam cümle: doğrulanmadan çevirisine başlanabilir (bir okuma süresi kazanılır).
         Early = !ready && !known && candidateCount == 1 && EndsSentence(rawText) ? rawText.Trim() : null;
         // Gönderilenin gürültülü yeniden okuması yeni satır değildir; TV'de aynı cümle iki kez görünmesin.

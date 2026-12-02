@@ -53,6 +53,8 @@ public partial class SettingsWindow : Window
         AiModel.SelectedItem = AiModel.Items.Cast<ComboBoxItem>().FirstOrDefault(item => (string)item.Tag == settings.AiModel)
                                ?? AiModel.Items[0];
         InstantOn.IsChecked = settings.InstantSubtitles;
+        ReadyGameOn.IsChecked = settings.ReadyGameSubtitles;
+        GamePackStatus.DataContext = controller;
         ListenOn.IsChecked = settings.ListenToGame;
         ListenCard.Visibility = controller.GameSpeechAvailable ? Visibility.Visible : Visibility.Collapsed;
         GameName.Text = settings.GameName;
@@ -169,6 +171,7 @@ public partial class SettingsWindow : Window
     }
 
     private void OnInstantToggle(object sender, RoutedEventArgs e) => Update(s => s with { InstantSubtitles = InstantOn.IsChecked == true });
+    private void OnReadyGameToggle(object sender, RoutedEventArgs e) => Update(s => s with { ReadyGameSubtitles = ReadyGameOn.IsChecked == true });
 
     private void ShowDeepL()
     {

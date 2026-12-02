@@ -51,6 +51,8 @@ public sealed record UserSettings
     public string AiModel { get; init; } = "claude-haiku-5-5";
     /// <summary>Anlık altyazı: yeni satır gelince eskisi hemen kalkar; geç gelen eski çeviriler gösterilmez.</summary>
     public bool InstantSubtitles { get; init; } = true;
+    /// <summary>İngilizce→Türkçe için uygulamayla gelen GTA6 listesini önce kullanır.</summary>
+    public bool ReadyGameSubtitles { get; init; } = true;
     /// <summary>Oynanan oyunun adı: Claude karakterleri ve terimleri baştan bilir; çeviri hafızası oyuna göre ayrı tutulur.</summary>
     public string GameName { get; init; } = "";
     /// <summary>Oyuncunun notları ve sözlüğü ("Ghost = Ghost", "Price erkek"); her istekte Claude'a gönderilir.</summary>
@@ -178,6 +180,9 @@ public interface IAppServices
     ITranslationModel Translation { get; }
     /// <summary>DeepL çevirmeni; <paramref name="fallback"/> DeepL'e ulaşılamayan satırları çevirir. Bu derlemede yoksa null.</summary>
     ITextTranslator? MakeOnlineTranslator(string key, ITextTranslator? fallback) => null;
+    Task PrepareGamePacksAsync() => Task.CompletedTask;
+    string GamePackStatus => "Hazır çeviri paketi bulunamadı.";
+    ITextTranslator WithGamePacks(ITextTranslator fallback) => fallback;
     Task<OnlineKeyCheck> CheckOnlineKeyAsync(string key) => Task.FromResult(new OnlineKeyCheck(OnlineKeyState.Unreachable));
     /// <summary>Claude çevirmeni (iki aşamalı); <paramref name="fallback"/> hemen gösterilen cihaz üstü çeviri. Bu derlemede yoksa null.</summary>
     /// <param name="game">Oyun adı ve oyuncunun notları (her istekte okunur; oyun sırasında değişebilir).</param>
@@ -200,8 +205,12 @@ public interface IAppServices
     IGameSpeechModel? GameSpeech => null;
     /// <summary>Konuşanı sesinden tanıyan model (karakter sesleriyle dublaj); bu derlemede yoksa null.</summary>
     CouchSubs.Core.Dubbing.ISpeakerModel? Speaker => null;
+    /// <summary>Bulutta seslendirme (ElevenLabs, yalnız ana karakterler); anahtar yoksa ya da testlerde null.</summary>
+    ICloudVoice? CloudVoice => null;
     /// <summary>Toplanan karakter seslerinin kök klasörü (%LOCALAPPDATA%\CouchSubs\sesler); testlerde null.</summary>
     string? CharacterVoicesRoot => null;
+    /// <summary>İngilizce replik ve konuşmacı indeksi olan hazır ses paketleri.</summary>
+    string? RecordedDubbingRoot => null;
 }
 
 /// <param name="Launched">false ise TV uygulaması açılamadı; büyük olasılıkla TV'de kurulu değil.</param>

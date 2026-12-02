@@ -179,6 +179,12 @@ jobs:
         shell: bash
         run: ./scripts/fetch-pocket-tts.sh windows publish/CouchSubs/tts
 
+      - name: Doğrulanmış hazır dublaj paketi
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/fetch-recorded-dubbing.ps1 -Destination publish/CouchSubs/dubbing-packs
+
       # Kurulum dosyası ve uygulama içi güncelleme paketleri (Velopack, MIT). Sürümde önceki sürüm indirilir; yalnız
       # değişen parçalar (delta) da üretilir. Her derlemede denenir ki paketleme hatası sürüm anında çıkmasın.
       - name: Kurulum dosyası
@@ -226,7 +232,7 @@ jobs:
       - name: Ekran görüntüleri
         shell: pwsh
         run: |
-          $p = Start-Process publish/CouchSubs/CouchSubs.exe -ArgumentList "--render-screens", "$PWD/screens" -PassThru
+          $p = Start-Process publish/CouchSubs/CouchSubs.exe -ArgumentList "--render-screens", "$PWD/screens" -WindowStyle Hidden -PassThru
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "ekran görüntüsü aracı zamanında bitmedi" }
           if (Test-Path screens/errors.txt) { Get-Content screens/errors.txt; throw "ekranlardan biri hata verdi" }
           $count = (Get-ChildItem screens -Filter *.png).Count
@@ -238,7 +244,7 @@ jobs:
         run: |
           Copy-Item publish/CouchSubs broken -Recurse
           Remove-Item broken/CouchSubs.RemotePlay.dll
-          $p = Start-Process broken/CouchSubs.exe -ArgumentList "--render-screens", "$PWD/broken-out" -PassThru
+          $p = Start-Process broken/CouchSubs.exe -ArgumentList "--render-screens", "$PWD/broken-out" -WindowStyle Hidden -PassThru
           if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "uygulama eksik DLL ile takıldı" }
           if (-not (Test-Path broken-out/errors.txt)) { throw "eksik DLL bildirilmedi (çıkış kodu $($p.ExitCode))" }
           $text = Get-Content broken-out/errors.txt -Raw

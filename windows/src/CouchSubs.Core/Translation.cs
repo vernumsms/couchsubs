@@ -32,6 +32,12 @@ public interface IPrefetchingTranslator
     void Prefetch(string text);
 }
 
+/// <summary>Kaynağı doğrulanmış hazır çeviri; ağ/model çağrısı yapmadan eşleşir.</summary>
+public interface IReadyTextTranslator : ITextTranslator
+{
+    string? ReadyTranslation(string text);
+}
+
 /// <param name="Quick">Hemen gösterilecek çeviri.</param>
 /// <param name="Refined">Daha iyi çeviri; iyileştirme yoksa ya da başarısız olduysa null döner. Hiçbir zaman hata fırlatmaz.</param>
 public sealed record ProgressiveTranslation(string Quick, Task<string?> Refined)

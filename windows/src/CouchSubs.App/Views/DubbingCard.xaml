@@ -9,7 +9,7 @@
         <StackPanel>
             <CheckBox x:Name="Enabled" Content="{t:T 'Voice the translation in Turkish'}" Foreground="{DynamicResource textPrimaryBrush}"
                       Checked="OnEnabled" Unchecked="OnEnabled" />
-            <TextBlock x:Name="SetupHint" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+            <TextBlock x:Name="SetupHint" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,8,0,0" />
             <!-- Karakterlerin kendi sesleri: dublaj kapalıyken de toplanır -->
             <StackPanel x:Name="CharacterPanel" Margin="0,16,0,0">
                 <CheckBox x:Name="CharacterVoicesOn" Foreground="{DynamicResource textPrimaryBrush}"

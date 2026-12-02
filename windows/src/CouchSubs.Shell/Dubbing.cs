@@ -46,6 +46,30 @@ public interface ISpeechSynthesizer : IAsyncDisposable
     Task<SpeechAudio> SynthesizeAsync(string text, Uri voice, CancellationToken cancellationToken = default);
 }
 
+/// <param name="Audio">Seslendirilen satır; null: satır yan karaktere ait, seslendirilmez.</param>
+/// <param name="Who">Kim okudu (günlük için), örn. "jason".</param>
+public sealed record CloudSpeech(SpeechAudio? Audio, string Who);
+
+/// <summary>
+/// Bulutta seslendirme (ElevenLabs): yalnız ana karakterlerin satırları, her biri kendi sabit sesiyle okunur; yan
+/// karakterler sessiz kalır. Seslendirilen satır hazır dublaja da yazılır, bir daha beklemeden ve bedava çalar.
+/// </summary>
+public interface ICloudVoice
+{
+    /// <summary>Anahtar ve ses seçimi var: bu oyunda satırları bulut okur.</summary>
+    bool IsReady(string packDirectory);
+
+    /// <summary>Konuşan hangi ana karakter (jason, lucia…); tanınamadıysa ya da yan karakterse null.</summary>
+    string? Role(string packDirectory, SpokenLine line, VoicePrompt? prompt) => null;
+
+    /// <summary>
+    /// Satırı seslendirir. null: bulut hazır değil (anahtar ya da ses seçimi yok), satır her zamanki gibi okunur.
+    /// </summary>
+    /// <param name="packDirectory">Oyunun hazır dublaj klasörü (sesler\&lt;oyun&gt;\hazir).</param>
+    /// <param name="prompt">Konuşanın sesinden tanınan karakter; tanınamadıysa null.</param>
+    Task<CloudSpeech?> SpeakAsync(string packDirectory, SpokenLine line, VoicePrompt? prompt, CancellationToken cancellationToken = default);
+}
+
 /// <summary>Bilgisayardan ses çalar.</summary>
 public interface IAudioOutput
 {
@@ -95,6 +119,21 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
 
     /// <summary>Satırın önceden hazırlanmış sesi (bkz. <see cref="DubbingPack"/>); yoksa null, satır canlı seslendirilir.</summary>
     public Func<SpokenLine, SpeechAudio?>? Prepared { get; set; }
+    /// <summary>İngilizce replik ve konuşmacıyla eşleşmiş kayıt; Türkçe çeviri değişse de aynı repliği bulur.</summary>
+    public Func<SpokenLine, SpeechAudio?>? IndexedPrepared { get; set; }
+    /// <summary>Strict imported-pack mode: unidentified speakers and missing takes stay silent.</summary>
+    public Func<bool>? IndexedOnly { get; set; }
+
+    /// <summary>Bulutta seslendirme (bkz. <see cref="ICloudVoice"/>); null dönerse satır her zamanki gibi okunur.</summary>
+    public Func<SpokenLine, VoicePrompt?, Task<CloudSpeech?>>? Cloud { get; set; }
+    /// <summary>Hazır sesi kimin ağzından kaydedildi (jason, lucia…).</summary>
+    public Func<SpokenLine, string?>? PreparedWho { get; set; }
+    /// <summary>Şu an konuşan ana karakter; bilinmiyorsa null.</summary>
+    public Func<SpokenLine, VoicePrompt?, string?>? Role { get; set; }
+    /// <summary>Altyazı (ekranda belirdiği an) geldikten sonra konuşanı tanımak için beklenen en uzun süre.</summary>
+    private const int IdentifyWindowMs = 900;
+    /// <summary>Bundan sonra tanınan ses sıradaki konuşmacıya ait sayılır.</summary>
+    private const int IdentifyLateMs = 1400;
 
     /// <summary>Karakterin örneğiyle yapılan seslendirme sesi tutturamadı (bkz. <see cref="VoicePrompt.Matches"/>).</summary>
     public Action<VoicePrompt>? CharacterVoiceFailed { get; set; }
@@ -155,6 +194,7 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
     /// <summary>Model yüklenir, ilk cümle beklemesin.</summary>
     public void Prepare()
     {
+        if (!model.IsInstalled || IndexedOnly?.Invoke() == true) return;
         PublishVoices();
         var engine = Synthesizer();
         _ = Task.Run(async () =>
@@ -167,6 +207,7 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
     public void Speak(IReadOnlyList<SpokenLine> lines)
     {
         if (lines.Count == 0) return;
+        if (IndexedOnly?.Invoke() == true) Stop();
         PublishVoices();
         int number;
         lock (gate)
@@ -187,7 +228,7 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
             }
             else number = 0;
         }
-        Log?.Invoke("dublaj-sira", lines.Count, string.Join(" / ", lines.Select(line => line.Turkish)) + (busy ? "  (önceki cümle çalıyor)" : ""));
+        Log?.Invoke("dublaj-sira", lines.Count, string.Join(" / ", lines.Select(line => $"[{line.Speaker ?? "?"}] " + (line.Turkish.Length > 0 ? line.Turkish : line.English))) + (busy ? "  (önceki cümle çalıyor)" : ""));
         if (number != 0) _ = Task.Run(() => RunAsync(number));
     }
 
@@ -223,9 +264,9 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
             queue.Clear();
             working = false;
             generation++;
+            audio.Stop();
+            server().StopSpeech();
         }
-        audio.Stop();
-        server().StopSpeech();
     }
 
     public async ValueTask DisposeAsync()
@@ -264,7 +305,7 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
             }
             if (!ready.Preview)
                 Log?.Invoke("dublaj-caliyor", Environment.TickCount64 - ready.QueuedAt, $"{ready.Audio.Duration:F1} sn ses | {ready.Text}");
-            await PlayAsync(ready.Audio, ready.Preview ? DubbingOutput.Computer : Output);
+            await PlayAsync(ready.Audio, ready.Preview ? DubbingOutput.Computer : Output, number, ready.Batch, ready.Preview);
             if (number != Generation) return;
         }
         lock (gate)
@@ -334,8 +375,7 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
         var extra = backgrounds.Select((background, i) => (Text: Text(background), Url: Url(backgroundVoices[i]))).ToList();
         // Tek başına kalan arka plan repliği de kısık çalınır.
         var alone = preview is null && line.Background && extra.Count == 0;
-        var engine = Synthesizer();
-        var logText = line.Turkish + (extra.Count > 0 ? $"  (+{extra.Count} arka plan)" : "");
+        var logText = (line.Turkish.Length > 0 ? line.Turkish : line.English) + (extra.Count > 0 ? $"  (+{extra.Count} arka plan)" : "");
         var mainLine = line;
         var backgroundLines = backgrounds;
         var isPreview = preview is not null;
@@ -348,10 +388,76 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
                 var stockUrl = url;
                 // Önceden hazırlanmış ses varsa beklemeden o çalınır.
                 SpeechAudio? prepared = null;
-                if (!isPreview && Prepared is { } find)
+                if (!isPreview && IndexedPrepared is { } indexed)
+                {
+                    try { prepared = indexed(mainLine); }
+                    catch (Exception error) when (error is not OutOfMemoryException) { Log?.Invoke("dublaj-indeks-ses-hatasi", 0, error.Message); }
+                }
+                var indexedRecording = prepared is not null;
+                if (!isPreview && !indexedRecording && IndexedOnly?.Invoke() == true) return null;
+                if (prepared is null && !isPreview && Prepared is { } find)
                 {
                     try { prepared = find(mainLine); }
                     catch (Exception error) when (error is not OutOfMemoryException) { Log?.Invoke("dublaj-hazir-ses-hatasi", 0, error.Message); }
+                }
+                // Kısa cümleler ("Evet.", "Bu iyi mi?") herkesin ağzından çıkar: hazır ses ancak konuşan, sesin
+                // kaydedildiği karakterse çalar; değilse bulut doğru karakterle okur ya da yan karakterse susar.
+                // Uzun cümleler hikâyeye özgü, beklemeden çalar.
+                // Uzunlarda yalnız beklemeden bir kez bakılır: başka bir ana karakter konuşuyorsa yine atlanır.
+                if (!indexedRecording && prepared is not null && PreparedWho?.Invoke(mainLine) is { } savedWho && Role is { } role)
+                {
+                    var shortLine = DubbingPack.Key(mainLine.Turkish).Split(' ').Length <= 8;
+                    var identify = mainLine.Speaker is null && !mainLine.Background;
+                    var (_, _, speaking) = VoiceUrl(mainLine, url, identify);
+                    while (shortLine && speaking is null && identify && Environment.TickCount64 - lineBatchAt < IdentifyWindowMs)
+                    {
+                        await Task.Delay(250);
+                        if (number != Generation) return null;
+                        (_, _, speaking) = VoiceUrl(mainLine, url, identify);
+                    }
+                    if (Environment.TickCount64 - lineBatchAt > IdentifyLateMs) speaking = null; // geç tanındı: artık sıradaki konuşuyor olabilir
+                    var now = role(mainLine, speaking);
+                    if (shortLine ? !string.Equals(now, savedWho, StringComparison.OrdinalIgnoreCase)
+                                  : now is not null && !string.Equals(now, savedWho, StringComparison.OrdinalIgnoreCase))
+                    {
+                        Log?.Invoke("dublaj-hazir-atlandi", clock.ElapsedMilliseconds, $"[kayıt {savedWho}, konuşan {now ?? "yan"}] {mainLine.Turkish}");
+                        prepared = null;
+                    }
+                }
+                // Bulut (ElevenLabs): yalnız ana karakterler okunur; yan karakterler ve arka plan replikleri sessiz.
+                // Bulut hazır değilse (null) satır her zamanki gibi okunur.
+                if (prepared is null && !isPreview && Cloud is { } cloud)
+                {
+                    var identify = mainLine.Speaker is null && !mainLine.Background;
+                    var (_, character, found) = VoiceUrl(mainLine, url, identify);
+                    // Çeviri çoğu zaman altyazıyla aynı anda hazır, karakter henüz konuşmaya başlamamış: konuşan
+                    // tanınamadıysa sesin birikmesi için kısa aralıklarla yeniden dinlenir (en çok ~1,2 sn).
+                    while (found is null && identify && Environment.TickCount64 - lineBatchAt < IdentifyWindowMs)
+                    {
+                        await Task.Delay(250);
+                        if (number != Generation) return null;
+                        (_, character, found) = VoiceUrl(mainLine, url, identify);
+                    }
+                    // Geç tanınan ses çoğu zaman sıradaki konuşmacınındır (resepsiyonistin cümlesi Jason'ın sesiyle
+                    // okunmuştu): pencere dışında tanınan kabul edilmez, satır sessiz kalır.
+                    if (identify && found is not null && Environment.TickCount64 - lineBatchAt > IdentifyLateMs)
+                    {
+                        Log?.Invoke("dublaj-gec-tanindi", clock.ElapsedMilliseconds, $"[{found.Character}] {mainLine.Turkish}");
+                        found = null;
+                        character = null;
+                    }
+                    if (await cloud(mainLine, found) is { } spoken)
+                    {
+                        if (spoken.Audio is null)
+                        {
+                            Log?.Invoke("dublaj-yan-karakter", clock.ElapsedMilliseconds, $"[{spoken.Who} {character ?? "?"}] {mainLine.Turkish}");
+                            return null;
+                        }
+                        var cloudAudio = spoken.Audio.Tightened();
+                        logText = $"[bulut {spoken.Who}{(character is null ? "" : " " + character)}] {mainLine.Turkish}";
+                        Log?.Invoke("dublaj-hazirlandi", clock.ElapsedMilliseconds, $"{cloudAudio.Duration:F1} sn ses | {logText}");
+                        return (cloudAudio, false, lineBatch, logText, lineBatchAt);
+                    }
                 }
                 if (prepared is not null) logText = "[hazır] " + logText;
                 // Karakterin kendi sesi: adı varsa adından, yoksa son konuşmanın sesinden tanınır (yalnız ana replik).
@@ -367,14 +473,20 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
                 if (prepared is not null)
                     for (var i = 0; i < extra.Count; i++)
                         extra[i] = (extra[i].Text, VoiceUrl(backgroundLines[i], extra[i].Url, identify: false).Url);
-                var main = prepared is not null ? Task.FromResult(prepared) : SpeakAsCharacterAsync(engine, text, url, prompt, stockUrl);
-                var others = extra.Select(async item =>
+                if (prepared is null && !model.IsInstalled) return null;
+                var main = prepared is not null ? Task.FromResult(prepared) : SpeakAsCharacterAsync(Synthesizer(), text, url, prompt, stockUrl);
+                var others = extra.Select(async (item, i) =>
                 {
-                    try { return (await engine.SynthesizeAsync(item.Text, item.Url)).Tightened(); }
+                    try
+                    {
+                        if (IndexedPrepared?.Invoke(backgroundLines[i]) is { } recording) return recording;
+                        if (IndexedOnly?.Invoke() == true) return null;
+                        return model.IsInstalled ? (await Synthesizer().SynthesizeAsync(item.Text, item.Url)).Tightened() : null;
+                    }
                     // Arka plan seslendirilemediyse ana replik yine çalınır.
                     catch { return null; }
                 }).ToList();
-                var audio = (await main).Tightened();
+                var audio = indexedRecording ? await main : (await main).Tightened();
                 foreach (var background in await Task.WhenAll(others))
                     if (background is not null) audio = audio.MixedWith(background);
                 if (alone) audio = audio.Scaled(0.6f);
@@ -390,21 +502,19 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
         });
     }
 
-    private async Task PlayAsync(SpeechAudio speech, DubbingOutput output)
+    private async Task PlayAsync(SpeechAudio speech, DubbingOutput output, int number, int lineBatch, bool preview)
     {
         var wav = speech.ToWav();
         var milliseconds = (int)(speech.Duration * 1000);
-        if (output == DubbingOutput.Tv)
+        lock (gate)
         {
-            server().SendSpeech(wav, milliseconds);
-            // TV sesi ağdan alıp çalmaya biraz geç başlar; sıradaki cümle bunu kesmesin.
-            await Task.Delay(milliseconds + 250);
+            // Stop/new-caption and playback dispatch must be atomic: an obsolete worker must never start
+            // playing after the stop message for a newer line has already been sent.
+            if (number != generation || (!preview && lineBatch != batch)) return;
+            if (output == DubbingOutput.Tv) server().SendSpeech(wav, milliseconds);
+            else audio.Play(wav);
         }
-        else
-        {
-            audio.Play(wav);
-            await Task.Delay(milliseconds + 60);
-        }
+        await Task.Delay(milliseconds + (output == DubbingOutput.Tv ? 250 : 60));
     }
 
     /// <summary>pocket-tts sesleri altyazı sunucusundan alır (<c>/voices/&lt;ad&gt;.wav</c>).</summary>

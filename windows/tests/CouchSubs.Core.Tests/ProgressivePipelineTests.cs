@@ -33,6 +33,25 @@ internal sealed class FakeProgressive : IProgressiveTranslator
 
 public class ProgressivePipelineTests
 {
+    [Fact]
+    public async Task PreparedSpeechStartsBeforeTranslationAndPreservesDifferentSpeakers()
+    {
+        var translator = new GatedTranslator();
+        var spoken = new List<Dubbing.SpokenLine>();
+        var pipeline = new SubtitlePipeline(new FakeReader("JASON: Are you ready?", "JASON: Are you ready?",
+            "LUCIA: Are you ready?", "LUCIA: Are you ready?"), translator, new FakeSender(), instant: true)
+        {
+            ReadySpeech = Dubbing.IndexedDubbingPack.ParseLabeledLines,
+            OnlyReadySpeech = () => true,
+        };
+        pipeline.SpeechReady += lines => spoken.AddRange(lines);
+        await Run(pipeline, 4);
+        // The translator is deliberately still blocked. Both lines must already have been dispatched.
+        Assert.Equal(["JASON", "LUCIA"], spoken.Select(line => line.Speaker));
+        translator.Open();
+        await pipeline.WaitForTranslationsAsync();
+        Assert.Equal(2, spoken.Count);
+    }
     private static readonly Frame Image = Frame.Blank(64, 64);
 
     private static async Task Run(SubtitlePipeline pipeline, int frames)
@@ -127,6 +146,22 @@ public class ProgressivePipelineTests
         pipeline.SpeechReady += lines => spoken.AddRange(lines.Select(line => line.English));
         for (var i = 0; i < 4; i++) { await pipeline.ProcessAsync(Image, new CropRegion()); await pipeline.WaitForTranslationsAsync(); }
         Assert.Equal(["One line.", "Two line.", "Three line."], spoken);
+    }
+
+    [Fact]
+    public async Task RecordingSequenceResetsOnDisappearanceAndStopButNotOnTheNextSubtitle()
+    {
+        var pipeline = new SubtitlePipeline(new FakeReader("Jason: First anchor.", "Jason: First anchor.",
+            "Jason: Second anchor.", "Jason: Second anchor.", "", "", "", "", "", ""),
+            new SpeakingTranslator(), new FakeSender(), instant: true);
+        var resets = 0;
+        pipeline.SpeechSequenceReset += () => resets++;
+        await Run(pipeline, 4);
+        Assert.Equal(0, resets);
+        await Run(pipeline, 6);
+        Assert.Equal(1, resets);
+        pipeline.Reset();
+        Assert.Equal(2, resets);
     }
 
     /// <summary>Her satırı ayrı konuşma olarak veren çevirmen.</summary>

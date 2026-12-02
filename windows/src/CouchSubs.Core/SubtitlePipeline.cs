@@ -44,6 +44,12 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
     public event Action<string, string>? PairShown;
     /// <summary>TV'ye giden her yeni altyazının seslendirilecek cümleleri (dublaj).</summary>
     public event Action<IReadOnlyList<SpokenLine>>? SpeechReady;
+    /// <summary>Indexed recordings can start after stable OCR, without waiting for translation or synthesis.</summary>
+    public Func<string, IReadOnlyList<SpokenLine>>? ReadySpeech { get; set; }
+    public Func<bool>? OnlyReadySpeech { get; set; }
+    public event Action? SpeechContextChanged;
+    /// <summary>Subtitle disappearance or capture reset invalidates recorded dialogue sequence evidence.</summary>
+    public event Action? SpeechSequenceReset;
     /// <summary>Her çeviri denemesinden sonra çağrılır (başarılıysa null).</summary>
     public event Action<TranslatorStatus?>? TranslationResult;
 
@@ -82,10 +88,13 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
         lock (gate)
         {
             if (reading.Text.Length > 0) subtitleSeenAt = Environment.TickCount64;
-            var action = stabilizer.Feed(reading.Text);
+            var ready = (translator as IReadyTextTranslator)?.ReadyTranslation(reading.Text);
+            var action = stabilizer.Feed(reading.Text, readyTranslation: ready is not null, exactMatch: OnlyReadySpeech?.Invoke() == true);
             switch (action.Kind)
             {
                 case StabilizerKind.Clear:
+                    SpeechSequenceReset?.Invoke();
+                    SpeechContextChanged?.Invoke();
                     lineOnScreen = null;
                     onScreenText = null;
                     shownKey = null;
@@ -105,7 +114,7 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
                     var key = TextMatch.Normalize(action.Text!);
                     var now = Environment.TickCount64;
                     var seen = FindRecent(key, now);
-                    var fresh = seen is not null && now - seen.SeenAt <= RecentMs;
+                    var fresh = ready is null && seen is not null && now - seen.SeenAt <= RecentMs;
                     if (fresh && seen!.Translation.Length == 0) break;
                     if (seen is null)
                     {
@@ -120,6 +129,8 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
                     var number = ++lastRequested;
                     var current = session;
                     lineOnScreen = number;
+                    SpeechContextChanged?.Invoke();
+                    if (ReadySpeech?.Invoke(action.Text!) is { Count: > 0 } recordings) SpeakLinesOnce(recordings, exact: true);
                     // Çevirmen burada, istek sırasıyla çağrılır (ayrı görevle başlatılsa sıra karışabilirdi).
                     // Çeviri hemen bittiyse kendini zaten listeden çıkarmıştır; yeniden eklenmez.
                     var box = reading.Box?.PlacedIn(area).CenteredOnScreen();
@@ -312,7 +323,7 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
     {
         recent.RemoveAll(line => now - line.SeenAt > RecentMs && now - line.SpokenAt > RecentMs);
         for (var i = recent.Count - 1; i >= 0; i--)
-            if (SameLine(key, recent[i].Key)) return recent[i];
+            if (OnlyReadySpeech?.Invoke() == true ? key == recent[i].Key : SameLine(key, recent[i].Key)) return recent[i];
         return null;
     }
 
@@ -338,8 +349,13 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
     /// </summary>
     private void SpeakOnce(string source)
     {
+        if (OnlyReadySpeech?.Invoke() == true) return;
+        SpeakLinesOnce(translator.SpokenLines(source));
+    }
+
+    private void SpeakLinesOnce(IReadOnlyList<SpokenLine> lines, bool exact = false)
+    {
         if (SpeechReady is not { } speech) return;
-        var lines = translator.SpokenLines(source);
         var fresh = new List<Dubbing.SpokenLine>();
         lock (gate)
         {
@@ -347,9 +363,12 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
             foreach (var line in lines)
             {
                 var key = TextMatch.Normalize(line.English.Length > 0 ? line.English : line.Turkish);
-                var spoken = spokenLines.FindLastIndex(entry => now - entry.At <= RecentMs && SameLine(key, entry.Key));
+                var speaker = PackKey.Canon(line.Speaker ?? "");
+                var spoken = spokenLines.FindLastIndex(entry => now - entry.At <= RecentMs && entry.Speaker == speaker
+                    && (exact ? line.RecordedKey is { } recording && entry.Recording is { } previous
+                        ? recording == previous : key == entry.Key : SameLine(key, entry.Key)));
                 if (spoken >= 0) continue;
-                spokenLines.Add((key, now));
+                spokenLines.Add((key, speaker, now, line.RecordedKey));
                 fresh.Add(line);
             }
             spokenLines.RemoveAll(entry => now - entry.At > RecentMs);
@@ -358,7 +377,7 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
     }
 
     /// <summary>Son seslendirilen satırlar (İngilizcesi, zamanı).</summary>
-    private readonly List<(string Key, long At)> spokenLines = [];
+    private readonly List<(string Key, string Speaker, long At, string? Recording)> spokenLines = [];
 
     private async Task Translate(string source, TextBox? box, int number, int current, string? known = null)
     {
@@ -459,6 +478,7 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
         lock (gate)
         {
             session++;
+            SpeechSequenceReset?.Invoke();
             lineOnScreen = null;
             recent.Clear();
             spokenLines.Clear();

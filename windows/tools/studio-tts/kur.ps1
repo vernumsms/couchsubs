@@ -5,7 +5,7 @@ param([ValidateSet("omnivoice", "xtts", "chatterbox")][string]$Engine = "omnivoi
 $ErrorActionPreference = "Stop"
 $root = Join-Path $env:LOCALAPPDATA "CouchSubs\studio-tts"
 New-Item -ItemType Directory -Force $root | Out-Null
-foreach ($f in "server.py", "hazirla.py", "etiketle.py", "gece.ps1") { Copy-Item (Join-Path $PSScriptRoot $f) $root -Force }
+foreach ($f in "server.py", "hazirla.py", "temizle.py", "etiketle.py", "gece.ps1") { Copy-Item (Join-Path $PSScriptRoot $f) $root -Force }
 $venv = Join-Path $root "venv-$Engine"
 $py = Join-Path $venv "Scripts\python.exe"
 $env:UV_LINK_MODE = "copy"
@@ -16,7 +16,7 @@ if ($Engine -eq "omnivoice") { uv pip install --python $py torch==2.8.0 torchaud
 else { uv pip install --python $py torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124 }
 if (-not $?) { throw "torch kurulamadı" }
 switch ($Engine) {
-    "omnivoice" { uv pip install --python $py omnivoice soundfile }
+    "omnivoice" { uv pip install --python $py omnivoice soundfile onnxruntime; uv pip install --python $py --no-deps demucs dora-search julius lameenc openunmix; uv pip install --python $py einops omegaconf submitit retrying treetable }
     # perth (filigran) pkg_resources istiyor: setuptools 81 ve sonrası onu kaldırdı.
     "chatterbox" { uv pip install --python $py chatterbox-tts "setuptools<81" }
     # coqui-tts 0.28, transformers 5 ile bozuk (get_seq_length hatası).

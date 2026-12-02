@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+﻿# SPDX-License-Identifier: AGPL-3.0-only
 # Hazır dublajı bilgisayar boştayken hazırlar: oyun (Uzaktan Oynama) 10 dakikadır kapalıysa hazirla.py çalışır,
 # oyun açılınca hazirla.py ekran kartını bırakıp çıkar, bu betik bekleyip sonra kaldığı yerden sürdürür.
 # Kullanım: powershell -File gece.ps1 [-Game grand-theft-auto-vi]
@@ -12,8 +12,10 @@ $log = Join-Path $root "remoteplay.log"
 $env:HF_HOME = Join-Path $tts "hf"
 $env:PYTHONIOENCODING = "utf-8"
 while ($true) {
-    $idle = if (Test-Path $log) { ((Get-Date) - (Get-Item $log).LastWriteTime).TotalMinutes } else { 999 }
-    if ($idle -lt 10) { Start-Sleep 60; continue }
+    # Oyun akarken günlükte "Heartbeat" satırları olur; yalnızca bağlanma denemesi varsa ekran kartı boştur.
+    $playing = (Test-Path $log) -and ((Get-Date) - (Get-Item $log).LastWriteTime).TotalMinutes -lt 10 -and
+        (Get-Content $log -Tail 400 | Select-String -SimpleMatch "Heartbeat" -Quiet)
+    if ($playing) { Start-Sleep 60; continue }
     $p = Start-Process -FilePath $py -ArgumentList @("-I", (Join-Path $tts "hazirla.py"), "--pack", "`"$pack`"", "--prompts", "`"$prompts`"", "--steps", $Steps) `
         -NoNewWindow -PassThru -RedirectStandardOutput (Join-Path $pack "hazirla.log") -RedirectStandardError (Join-Path $pack "hazirla-hata.log")
     # Bilgisayarın geri kalanı (tarayıcı, uygulama) yavaşlamasın.

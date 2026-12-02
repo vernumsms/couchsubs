@@ -93,6 +93,15 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         var ready = HasSource && tv is not null && store.Load<string>(StoreKeys.TvKey) is not null;
         step = ready ? OnboardingStep.Done : OnboardingStep.Welcome;
         server.ClientsChanged += OnClientsChanged;
+        _ = PrepareGamePacksAsync();
+    }
+
+    public string GamePackStatus => services.GamePackStatus;
+
+    private async Task PrepareGamePacksAsync()
+    {
+        await services.PrepareGamePacksAsync();
+        post(() => Changed(nameof(GamePackStatus)));
     }
 
     // --- Durum ---
@@ -195,7 +204,8 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
             if (old.Dubbing != value.Dubbing) DubbingSettingsChanged(old.Dubbing);
             if (isRunning && (old.SourceLanguage != value.SourceLanguage || old.TargetLanguage != value.TargetLanguage
                               || old.OnlineTranslation != value.OnlineTranslation || old.AiTranslation != value.AiTranslation
-                              || old.AiModel != value.AiModel || old.InstantSubtitles != value.InstantSubtitles))
+                              || old.AiModel != value.AiModel || old.InstantSubtitles != value.InstantSubtitles
+                              || old.ReadyGameSubtitles != value.ReadyGameSubtitles))
             {
                 RefreshTranslatorStatus();
                 MakePipeline();
@@ -792,6 +802,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
             server.SendStyle(settings.Style);
             SubtitlesPaused = false;
             SessionLines = 0;
+            if (settings.ReadyGameSubtitles) await PrepareGamePacksAsync();
             MakePipeline();
             if (settings.Dubbing.Enabled && DubbingInstalled) MakeDubber()?.Prepare();
 
@@ -913,7 +924,13 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         activeReader = reader;
         OcrMissing = reader is null || !services.HasOcrLanguage(settings.SourceLanguage);
         if (reader is null) return;
+        _ = RecordedPack?.HasRecordings; // Load the local index before the first captured subtitle.
         var built = new SubtitlePipeline(reader, MakeTranslator(), server, new ReadScheduler(), settings.InstantSubtitles);
+        built.ReadySpeech = source => settings.Dubbing.Enabled ? RecordedPack?.ReadyLines(source) ?? [] : [];
+        // An installed voice pack must not turn off OCR deduplication during subtitle-only play.
+        built.OnlyReadySpeech = () => settings.Dubbing.Enabled && RecordedPack?.HasRecordings == true;
+        built.SpeechSequenceReset += () => RecordedPack?.ResetContext();
+        built.SpeechContextChanged += () => post(() => { if (RecordedPack?.HasRecordings == true) dubber?.Stop(); });
         built.PairShown += (source, translation) =>
         {
             var box = built.LastBox;
@@ -938,11 +955,22 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
 
     private ITextTranslator MakeTranslator()
     {
+        var fallback = MakeFallbackTranslator();
+        return settings.ReadyGameSubtitles && settings.SourceLanguage == "en" && settings.TargetLanguage == "tr"
+            ? services.WithGamePacks(fallback) : fallback;
+    }
+
+    private ITextTranslator MakeFallbackTranslator()
+    {
         var local = MakeLocalTranslator();
         // Yapay zekâ çevirisi DeepL'den önce gelir: cihaz üstü çeviri hemen gösterilir, Claude'un Türkçesi ardından.
         if (AiTranslationActive && store.Load<string>(StoreKeys.ClaudeKey) is { } aiKey &&
             services.MakeAiTranslator(aiKey, settings.AiModel, local is UnavailableTranslator ? null : local,
-                () => settings.Dubbing.Enabled, () => (settings.GameName, settings.GameNotes)) is { } ai)
+                // Bulut seslendirme (ElevenLabs) duygu/cinsiyet alanlarını kullanmaz: çeviri hızlı düz metin yolunda kalır
+                // (JSON dublaj yanıtı ~1,5 sn, düz ~0,9 sn).
+                () => settings.Dubbing.Enabled && !(services.CloudVoice is { } cloud && CharacterVoicesFolder is { } folder
+                    && cloud.IsReady(Path.Combine(folder, "hazir"))),
+                () => (settings.GameName, settings.GameNotes)) is { } ai)
             return ai;
         if (OnlineTranslationActive && store.Load<string>(StoreKeys.DeepLKey) is { } key &&
             services.MakeOnlineTranslator(key, local is UnavailableTranslator ? null : local) is { } online)
@@ -1274,12 +1302,15 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     // --- Türkçe dublaj ---
 
     /// <summary>Bu derlemede dublaj var mı (ses motoru uygulamayla geliyor mu).</summary>
-    public bool DubbingAvailable => services.Dubbing is not null || services.FastDubbing is not null;
+    public bool DubbingAvailable => services.Dubbing is not null || services.FastDubbing is not null || RecordedPack?.HasRecordings == true;
     public bool FastDubbingAvailable => services.FastDubbing is not null;
     /// <summary>Ayarlarda seçili motor; hızlı ses yoksa doğal sese düşer.</summary>
     private IDubbingModel? ActiveDubbing =>
-        settings.Dubbing.Engine == DubbingEngine.Fast && services.FastDubbing is { } fast ? fast : services.Dubbing;
-    public bool DubbingInstalled => ActiveDubbing?.IsInstalled == true;
+        (settings.Dubbing.Engine == DubbingEngine.Fast && services.FastDubbing is { } fast ? fast : services.Dubbing)
+        ?? (RecordedPack?.HasRecordings == true ? RecordedOnlyModel.Instance : null);
+    public bool DubbingInstalled => ActiveDubbing?.IsInstalled == true || RecordedPack?.HasRecordings == true;
+    public bool RecordedDubbingReady => RecordedPack?.HasRecordings == true;
+    public int RecordedDubbingCount => RecordedPack?.RecordingCount ?? 0;
     public long DubbingDownloadBytes => services.Dubbing?.DownloadBytes ?? 0;
     public bool DubbingDownloading { get => dubbingDownloading; private set => Set(ref dubbingDownloading, value); }
     public double DubbingProgress { get => dubbingProgress; private set => Set(ref dubbingProgress, value); }
@@ -1391,12 +1422,41 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
 
     /// <summary>Karakter sesleri toplansın mı: ayar açık, doğal ses motoru ve ses tanıma modeli bu derlemede var.</summary>
     private bool WantsCharacterVoices => settings.Dubbing.CharacterVoices && services.Speaker is not null
-                                         && services.CharacterVoicesRoot is not null && services.Dubbing is not null;
+                                         && services.CharacterVoicesRoot is not null && services.Dubbing is not null && !RecordedDubbingReady;
 
     private string? CharacterVoicesFolder => services.CharacterVoicesRoot is { } root
         ? Path.Combine(root, CharacterVoices.FolderName(settings.GameName)) : null;
 
     private DubbingPack? dubbingPack;
+    private IndexedDubbingPack? recordedPack;
+    private string? recordedPackPath;
+
+    private IndexedDubbingPack? RecordedPack
+    {
+        get
+        {
+            if (services.RecordedDubbingRoot is not { } root || settings.SourceLanguage != "en" || settings.TargetLanguage != "tr") return null;
+            var game = PackKey.Canon(settings.GameName).Replace(" ", "");
+            if (game is not ("gta6" or "gtavi" or "grandtheftauto6" or "grandtheftautovi")) return null;
+            var path = Path.Combine(root, "gta6-capiche");
+            if (recordedPack is null || recordedPackPath != path)
+            {
+                recordedPack = new IndexedDubbingPack(path);
+                recordedPackPath = path;
+            }
+            return recordedPack;
+        }
+    }
+
+    private sealed class RecordedOnlyModel : IDubbingModel
+    {
+        public static readonly RecordedOnlyModel Instance = new();
+        public bool IsInstalled => false;
+        public long DownloadBytes => 0;
+        public Task DownloadAsync(IProgress<double> progress, CancellationToken cancellationToken) => Task.CompletedTask;
+        public byte[] VoiceFile(DubbingVoice voice) => [];
+        public ISpeechSynthesizer CreateSynthesizer() => throw new InvalidOperationException("Canlı seslendirme motoru kurulu değil.");
+    }
 
     /// <summary>Oynanan oyunun hazır dublajı (sesler\&lt;oyun&gt;\hazir); oyun değişince yenisi açılır.</summary>
     private DubbingPack? Pack
@@ -1538,6 +1598,14 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
                 settings.Dubbing is { CharacterVoices: true, Engine: DubbingEngine.Natural } ? characterVoices?.VoiceFor(line, identify) : null,
             CharacterVoiceFailed = prompt => characterVoices?.PromptFailed(prompt),
             Prepared = line => Pack?.Find(line.Turkish),
+            IndexedPrepared = line => RecordedPack?.Find(line),
+            IndexedOnly = () => RecordedPack?.HasRecordings == true,
+            PreparedWho = line => Pack?.WhoOf(line.Turkish),
+            Role = (line, prompt) => services.CloudVoice is { } cloud && CharacterVoicesFolder is { } folder
+                ? cloud.Role(Path.Combine(folder, "hazir"), line, prompt) : null,
+            Cloud = (line, prompt) => services.CloudVoice is { } cloud && CharacterVoicesFolder is { } folder
+                ? cloud.SpeakAsync(Path.Combine(folder, "hazir"), line, prompt)
+                : Task.FromResult<CloudSpeech?>(null),
         };
         made.CastChanged += cast => Settings = settings with { Dubbing = settings.Dubbing with { Cast = cast } };
         made.Failed += message => DubbingError = message;

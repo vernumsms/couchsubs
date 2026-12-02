@@ -17,7 +17,12 @@ namespace CouchSubs.Core.Dubbing;
 /// ana replikle birlikte daha kısık sesle çalınır.
 /// </param>
 public sealed record SpokenLine(string English, string Turkish, string? Speaker = null, bool NewTurn = false,
-    SpeechEmotion? Emotion = null, VoiceGender? Gender = null, bool Background = false, SpeechIntensity? Intensity = null);
+    SpeechEmotion? Emotion = null, VoiceGender? Gender = null, bool Background = false, SpeechIntensity? Intensity = null)
+{
+    // Issued only by the local recording index after exact source-sequence matching. Never deserialized from AI output.
+    internal object? RecordedSelection { get; init; }
+    internal string? RecordedKey { get; init; }
+}
 
 /// <summary>Repliğin ne kadar güçlü söylendiği: fısıltı, alçak sesle (Quiet); olağan; bağırarak, telaşla (Loud).</summary>
 public enum SpeechIntensity { Quiet, Normal, Loud }

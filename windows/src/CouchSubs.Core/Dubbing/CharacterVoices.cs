@@ -663,7 +663,7 @@ public sealed class CharacterVoices : IDisposable
             promptCache[path] = wav;
         }
         return new VoicePrompt(path, wav, mood == VoiceMood.Normal ? character.Label : $"{character.Label} {name}",
-            character.PromptPitch.GetValueOrDefault(name), fallback);
+            character.PromptPitch.GetValueOrDefault(name), fallback, character.Id, name);
     }
 
     private readonly Dictionary<string, int> failures = new(StringComparer.Ordinal);
@@ -1109,7 +1109,10 @@ public sealed class CharacterVoices : IDisposable
 /// <param name="Path">Altyazı sunucusundaki adresi (pocket-tts buradan alır; sürüm değişince adres de değişir).</param>
 /// <param name="Pitch">Örneğin perdesi (Hz; 0: bilinmiyor). Seslendirme bundan çok saparsa ses tutmamıştır.</param>
 /// <param name="Fallback">Ses tutmazsa denenecek örnek (aynı karakterin olağan örneği); yoksa hazır ses.</param>
-public sealed record VoicePrompt(string Path, byte[] Wav, string Character, double Pitch = 0, VoicePrompt? Fallback = null)
+/// <param name="CharacterId">Karakterin numarası (karakterler.json; hazir\roller.json bununla eşler); 0: bilinmiyor.</param>
+/// <param name="Mood">Seçilen duygu örneği: sakin, normal ya da gergin.</param>
+public sealed record VoicePrompt(string Path, byte[] Wav, string Character, double Pitch = 0, VoicePrompt? Fallback = null,
+    int CharacterId = 0, string Mood = "normal")
 {
     /// <summary>
     /// Seslendirme bu kadar yarım tondan çok saparsa karakterin sesi tutmamıştır. Denemede kısa ya da arkasında başka

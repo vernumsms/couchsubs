@@ -603,6 +603,40 @@ public class ClaudeTranslatorTests
     public void StoredLineMatchingIsStrict(string a, string b, bool same) =>
         Assert.Equal(same, ClaudeTranslator.SameStoredLine(a, b));
 
+    [Theory]
+    // 2026-12-01 23:31:09: the '72 Tulip warning reused the '79 Youga XL translation.
+    [InlineData("spot 79 youga xl cant be recovered and you hags stored jn thj3 vehicle will also be lost",
+        "spot 72 tulip can t be recovered and you bags stored n his vehicle will also be lost", false)]
+    [InlineData("you must deliver 12 packages before the time runs out", "you must deliver 13 packages before the time runs out", false)]
+    [InlineData("you must deliver 12 packages before the time runs out", "you must deliver packages before the time runs out", false)]
+    [InlineData("room 12 is ready and room 13 is occupied", "room 13 is ready and room 12 is occupied", false)]
+    [InlineData("collect 5 items", "collect items", false)]
+    [InlineData("your 72 tulip can t be recovered", "your 72 tulip cant be recovered", true)]
+    [InlineData("the room 12 is ready for you", "the room 12 is ready for you", true)]
+    public void StoredLineMatchingPreservesNumericTokens(string a, string b, bool same)
+    {
+        Assert.Equal(same, ClaudeTranslator.SameStoredLine(a, b));
+        Assert.Equal(same, ClaudeTranslator.SameStoredLine(b, a));
+    }
+
+    [Fact]
+    public async Task ChangedVehicleWarningRequestsItsOwnTranslation()
+    {
+        const string first = "spot, '79 Youga XL cant be recovered. and you hags stored jn thj3 vehicle Will also be lost.";
+        const string second = ") spot, '72 Tulip can't be recovered. and you bags stored 'n (his vehicle Will also be lost";
+        var claude = new FakeClaude(user => LastLine(user.ReplaceLineEndings("\n")).Contains("Tulip", StringComparison.Ordinal)
+            ? "'72 Tulip kurtarılamaz. Bu araçta saklanan eşyalar da kaybolur."
+            : "'79 Youga XL kurtarılamaz. Bu araçta saklanan eşyalar da kaybolur.");
+        var translator = new ClaudeTranslator(claude, new FakeLocal());
+
+        Assert.Contains("'79 Youga XL", await translator.TranslateAsync(first));
+        Assert.Contains("'72 Tulip", await translator.TranslateAsync(second));
+        Assert.Equal(2, claude.Requests.Count);
+        Assert.Equal(second, LastLine(claude.Requests[1].User.ReplaceLineEndings("\n")));
+        Assert.Contains("'72 Tulip", await translator.TranslateAsync(second));
+        Assert.Equal(2, claude.Requests.Count);
+    }
+
     [Fact]
     public void DubbingSchemaIsValidJson()
     {

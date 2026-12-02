@@ -24,6 +24,14 @@ import numpy as np
 import torch
 
 MOODS = ("sakin", "normal", "gergin")
+# Saniyedeki harf (boşluk dahil): motorun kendi doğal temposundan ölçüldü. Süreyi motora bırakınca örneğin yazıya
+# dökümü bozuksa (ör. 10 sn sese "Ha!") kısa bir satır dakikalarca sürebiliyor.
+RATE = {"sakin": 12.0, "normal": 13.0, "gergin": 14.5}
+
+
+def duration(text, mood):
+    pauses = sum(text.count(c) for c in ",.!?;:…—") - (1 if text.rstrip()[-1:] in ".!?…" else 0)
+    return round(max(1.0, len(text.strip()) / RATE.get(mood, 13.0) + 0.2 * max(0, pauses)), 2)
 
 
 def key(text):
@@ -42,8 +50,15 @@ def save_wav(path, samples, rate=24000):
 
 
 def game_running(log):
+    """Oyun akıyorsa günlüğe sürekli "Heartbeat"/kare satırları düşer; uygulama yalnızca PS5'e bağlanmayı
+    deniyorsa ("connect failed") günlük yazılsa da ekran kartı boştur."""
     try:
-        return time.time() - os.path.getmtime(log) < 90
+        if time.time() - os.path.getmtime(log) > 90:
+            return False
+        with open(log, "rb") as f:
+            f.seek(max(0, os.path.getsize(log) - 8000))
+            tail = f.read().decode("utf-8", "replace").splitlines()[-40:]
+        return any("Heartbeat" in line or "frame" in line for line in tail)
     except OSError:
         return False
 
@@ -119,10 +134,29 @@ def main():
         return 3
     from omnivoice import OmniVoice
     model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map="cuda:0", dtype=torch.float16)
+    # Örnekler önce toplu hazırlanır (model her örneği kendi Whisper'ıyla yazıya döker), sonra Whisper bırakılır:
+    # ekran kartında kalırsa 8 GB'lık kartta bellek taşar ve üretim ~20 kat yavaşlar.
+    clones = {path: model.create_voice_clone_prompt(ref_audio=path) for path in work}
+    model._asr_pipe = None
+    # Yazıya dökümü bozuk örnek (saniyede 6 harften az: Whisper sesi anlamamış) sesi bozar; satırları aynı
+    # karakterin sağlam bir örneğine aktar.
+    def sound(path):
+        c = clones[path]
+        return len(c.ref_text or "") / max(0.1, c.ref_audio_tokens.shape[1] / 25) >= 6
+    for path in [p for p in list(work) if not sound(p)]:
+        prefix = os.path.basename(path).split("-")[0] + "-"
+        other = next((p for p in work if p != path and os.path.basename(p).startswith(prefix) and sound(p)), None)
+        print(f"örnek bozuk ({os.path.basename(path)}: {clones[path].ref_text!r}), yerine {other and os.path.basename(other)}", flush=True)
+        items = work.pop(path)
+        if other:
+            work[other].extend(items)
+    import gc
+    gc.collect()
+    torch.cuda.empty_cache()
     done = 0
     started = time.time()
     for prompt_path, items in work.items():
-        clone = model.create_voice_clone_prompt(ref_audio=prompt_path)
+        clone = clones[prompt_path]
         for start in range(0, len(items), args.batch):
             if args.limit and done >= args.limit:
                 break
@@ -132,7 +166,8 @@ def main():
             batch = items[start:start + args.batch]
             texts = [label["tr"] for _, label, _, _ in batch]
             with torch.inference_mode():
-                audios = model.generate(text=texts, voice_clone_prompt=[clone] * len(texts), num_step=args.steps)
+                audios = model.generate(text=texts, voice_clone_prompt=[clone] * len(texts), num_step=args.steps,
+                                        duration=[duration(label["tr"], mood) for _, label, _, mood in batch])
             for (k, label, character, mood), audio in zip(batch, audios):
                 name = hashlib.sha1(k.encode()).hexdigest()[:16] + ".wav"
                 save_wav(os.path.join(out_dir, name), audio)

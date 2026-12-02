@@ -60,14 +60,24 @@ public partial class DubbingCard : UserControl
         if (controller is null) return;
         loading = true;
         var settings = controller.Settings.Dubbing;
+        var recorded = controller.RecordedDubbingReady;
+        Visibility = controller.DubbingAvailable ? Visibility.Visible : Visibility.Collapsed;
         Enabled.IsChecked = settings.Enabled;
-        EnginePanel.Visibility = controller.FastDubbingAvailable ? Visibility.Visible : Visibility.Collapsed;
+        EnginePanel.Visibility = !recorded && controller.FastDubbingAvailable ? Visibility.Visible : Visibility.Collapsed;
+        CharacterPanel.Visibility = recorded ? Visibility.Collapsed : Visibility.Visible;
+        Voices.Visibility = recorded ? Visibility.Collapsed : Visibility.Visible;
+        SetupHint.Text = recorded
+            ? $"GTA6 için {controller.RecordedDubbingCount:N0} hazır ses kaydı kurulu. Oyunda İngilizce altyazıları ve konuşmacı adlarını açın. Cümle ve konuşmacı eşleştiğinde kayıt çalar; belirsiz replikler sessiz kalır."
+            : Localizer.Current["In the game's audio settings, turn the dialogue (voice) volume down; keep music and effects. If the game can show speaker names in subtitles, turn them on: every character then speaks with its own voice."];
         var fast = controller.FastDubbingAvailable && settings.Engine == DubbingEngine.Fast;
         (fast ? FastEngine : NaturalEngine).IsChecked = true;
         EngineHint.Text = Localizer.Current[fast
             ? "Windows' own Turkish voice: speaks at once, nothing to download. Sounds more mechanical."
             : "Natural voices, downloaded once. Each line takes a moment to prepare, so the voice can come a little after the subtitle."];
-        Credits.Visibility = fast ? Visibility.Collapsed : Visibility.Visible;
+        Credits.Visibility = !recorded && fast ? Visibility.Collapsed : Visibility.Visible;
+        Credits.Text = recorded ? "Hazır kayıt kaynağı: Capiche. Sesler bu bilgisayardan oynatılır."
+            : Localizer.Current["Voices: Pocket TTS Turkish (wite-tech, CC BY 4.0) with Kyutai's pocket-tts. The voices are synthetic, not real people."]
+              + "\n" + Localizer.Current["Character voice recognition: WeSpeaker ResNet34 (VoxCeleb, CC BY 4.0)."];
         Options.Visibility = settings.Enabled ? Visibility.Visible : Visibility.Collapsed;
         DownloadPanel.Visibility = controller.DubbingInstalled ? Visibility.Collapsed : Visibility.Visible;
         ReadyPanel.Visibility = controller.DubbingInstalled ? Visibility.Visible : Visibility.Collapsed;
@@ -79,8 +89,7 @@ public partial class DubbingCard : UserControl
         (settings.Output == DubbingOutput.Tv ? OnTv : OnComputer).IsChecked = true;
         Error.Text = controller.DubbingError ?? "";
         Error.Visibility = controller.DubbingError is null ? Visibility.Collapsed : Visibility.Visible;
-        BuildVoices(settings.Cast);
-        RefreshCharacterVoices(settings, fast);
+        if (!recorded) { BuildVoices(settings.Cast); RefreshCharacterVoices(settings, fast); }
         loading = false;
     }
 

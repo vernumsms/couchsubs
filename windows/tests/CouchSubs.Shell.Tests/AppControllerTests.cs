@@ -87,6 +87,10 @@ internal sealed class FakeReader(Reading? lines = null) : ITextReader
 
 internal sealed class FakeServices : IAppServices
 {
+    public TaskCompletionSource? PackLoading { get; set; }
+    public int PackWrappers { get; private set; }
+    public Task PrepareGamePacksAsync() => PackLoading?.Task ?? Task.CompletedTask;
+    public ITextTranslator WithGamePacks(ITextTranslator fallback) { PackWrappers++; return fallback; }
     public List<ConsoleInfo> Consoles { get; } = [new("192.168.1.253", "PS5-789", true)];
     public List<LgTv> Tvs { get; } = [new("LG TV", "192.168.1.153")];
     public RegisteredConsole? Registered { get; private set; }
@@ -97,6 +101,8 @@ internal sealed class FakeServices : IAppServices
     public List<string> ReaderLanguages { get; } = [];
     /// <summary>Okuyucunun her karede bulduğu satırlar (verilmezse karede yazı yoktur).</summary>
     public Reading? ReaderLines { get; set; }
+    public ITextReader? ReaderOverride { get; set; }
+    public string? RecordedDubbingRoot { get; set; }
     public bool HasOcr { get; set; } = true;
     public bool HasOcrPack { get; set; } = true;
     public bool HasOcrLanguage(string language) => HasOcrPack;
@@ -207,7 +213,7 @@ internal sealed class FakeServices : IAppServices
     public ITextReader? MakeReader(string language)
     {
         ReaderLanguages.Add(language);
-        return HasOcr ? new FakeReader(ReaderLines) : null;
+        return HasOcr ? ReaderOverride ?? new FakeReader(ReaderLines) : null;
     }
 }
 
@@ -368,6 +374,38 @@ public class AppControllerTests
 
 public class AppControllerRunTests
 {
+    [Fact]
+    public async Task StreamWaitsForPackWarmupAndReadyModeCanBeDisabled()
+    {
+        var services = new FakeServices { PackLoading = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var (controller, _, _) = Ready(services);
+        using (controller)
+        {
+            var starting = controller.StartAsync();
+            Assert.Empty(services.Streams);
+            services.PackLoading.SetResult();
+            await starting;
+            Assert.Single(services.Streams);
+            Assert.Equal(1, services.PackWrappers);
+            controller.Settings = controller.Settings with { ReadyGameSubtitles = false };
+            Assert.Equal(1, services.PackWrappers);
+            controller.Settings = controller.Settings with { ReadyGameSubtitles = true };
+            Assert.Equal(2, services.PackWrappers);
+        }
+    }
+
+    [Fact]
+    public async Task PackIsNotUsedForOtherSourceLanguages()
+    {
+        var (controller, services, _) = Ready();
+        using (controller)
+        {
+            controller.Settings = controller.Settings with { SourceLanguage = "de" };
+            await controller.StartAsync();
+            Assert.Equal(0, services.PackWrappers);
+        }
+    }
+
     private static (AppController Controller, FakeServices Services, FakeSleep Sleep) Ready(FakeServices? services = null)
     {
         services ??= new FakeServices();
@@ -378,6 +416,79 @@ public class AppControllerRunTests
         store.Save(StoreKeys.TvKey, "tv-key");
         var sleep = new FakeSleep();
         return (AppControllerTests.Make(services, store, sleep: sleep), services, sleep);
+    }
+
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 2)]
+    public async Task InstalledRecordingsRequireExactOcrOnlyWhenDubbingIsEnabled(bool dubbing, int expectedLines)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "couchsubs-subtitle-mode-" + Guid.NewGuid().ToString("N"));
+        var packDirectory = Path.Combine(root, "gta6-capiche");
+        Directory.CreateDirectory(packDirectory);
+        try
+        {
+            const uint salt = 123456789;
+            const string seed = "A different recorded dialogue line.";
+            var pack = new IndexedDubbingPack.PackData(1, "tr", salt, 14,
+                [IndexedDubbingPack.Fingerprint("jason", salt, 14)],
+                [new(IndexedDubbingPack.Signature(IndexedDubbingPack.Normalize(seed), salt, 14),
+                    0, "seed.wav", null, English: seed)], []);
+            File.WriteAllText(Path.Combine(packDirectory, "index.json"), System.Text.Json.JsonSerializer.Serialize(pack));
+            var reader = new ChangingReader();
+            var (controller, services, _) = Ready(new FakeServices { RecordedDubbingRoot = root, ReaderOverride = reader });
+            using (controller)
+            {
+                controller.Settings = controller.Settings with
+                {
+                    GameName = "GTA6", InstantSubtitles = true,
+                    Dubbing = controller.Settings.Dubbing with { Enabled = dubbing },
+                };
+                Assert.True(controller.DubbingInstalled);
+                await controller.StartAsync();
+                byte shade = 0;
+                async Task Feed(string text)
+                {
+                    reader.Text = text;
+                    for (var i = 0; i < 2; i++)
+                    {
+                        var before = reader.Reads;
+                        var frame = Frame.Blank(64, 64);
+                        Array.Fill(frame.Pixels, shade);
+                        shade += 40;
+                        services.Streams[0].Emit(frame);
+                        var deadline = DateTime.UtcNow.AddSeconds(3);
+                        while (reader.Reads == before)
+                        {
+                            Assert.True(DateTime.UtcNow < deadline, "The frame must be read.");
+                            await Task.Delay(5);
+                        }
+                        // The fake translation is synchronous; allow the frame callback to finish.
+                        await Task.Delay(30);
+                    }
+                }
+                await Feed("Oh my God!");
+                Assert.Equal(1, controller.SessionLines);
+                await Feed("Ohl my God!");
+                Assert.Equal(expectedLines, controller.SessionLines);
+                Assert.Equal(dubbing ? "Ohl my God!" : "Oh my God!", controller.LastSource);
+            }
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
+    private sealed class ChangingReader : ITextReader
+    {
+        public string Text { get; set; } = "";
+        private int reads;
+        public int Reads => Volatile.Read(ref reads);
+        public string Read(Frame image) => Text;
+        public Reading ReadLines(Frame image, bool deep)
+        {
+            var result = Reading.FromText(Text);
+            Interlocked.Increment(ref reads);
+            return result;
+        }
     }
 
     [Fact]
